@@ -21,7 +21,7 @@ class DictationController: ObservableObject {
     @Published var stage: Stage = .idle
     @Published var useCloudSTT = true
     @Published var useCorrection = true
-    @Published var language = "th"
+    @Published var language = "auto"
 
     let recorder = AudioRecorder()
     private let whisper = WhisperService()

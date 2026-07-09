@@ -5,72 +5,38 @@ struct SettingsView: View {
     @State private var hotkeyConfig = HotkeyManager.shared.currentConfig
     @State private var isRecordingHotkey = false
 
-    // Groq — single key used for both STT and AI correction
-    @State private var groqKey = ""
-    @State private var groqMsg = ""
+    // Speech to text
+    @State private var sttProviderID = STTSettings.providerID
+    @State private var sttKey = ""
+    @State private var sttModel = ""
+    @State private var sttEndpoint = ""
+    @State private var sttMsg = ""
 
-    private var sttProvider: STTProvider { STTRegistry.provider(id: "groq") }
-    private var llmProvider: LLMProvider { LLMRegistry.provider(id: "groq") }
+    // Polish text
+    @State private var polishProviderID = LLMSettings.providerID
+    @State private var polishKey = ""
+    @State private var polishModel = ""
+    @State private var polishEndpoint = ""
+    @State private var polishMsg = ""
+
+    private var sttProvider: STTProvider { STTRegistry.provider(id: sttProviderID) }
+    private var polishProvider: LLMProvider { LLMRegistry.provider(id: polishProviderID) }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 18) {
                 Text("Whisper Settings")
                     .font(.title3).bold()
 
-                // ── Hotkey ──
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Global Hotkey", systemImage: "keyboard")
-                        .font(.subheadline).bold()
-
-                    HStack(spacing: 12) {
-                        Text("Shortcut:").font(.caption)
-                        HotkeyRecorderView(hotkey: $hotkeyConfig, isRecording: $isRecordingHotkey)
-                            .frame(width: 180, height: 30)
-                        Button(isRecordingHotkey ? "Listening…" : "Change") {
-                            isRecordingHotkey.toggle()
-                        }
-                        .disabled(isRecordingHotkey)
-                        Button("Reset") {
-                            hotkeyConfig = .default
-                            HotkeyManager.shared.updateConfig(hotkeyConfig)
-                        }
-                    }
-
-                    Toggle("Hold to talk (press & hold to record, release to stop)", isOn: $hotkeyConfig.isHoldMode)
-                        .font(.caption)
-                        .onChange(of: hotkeyConfig.isHoldMode) { _ in
-                            HotkeyManager.shared.updateConfig(hotkeyConfig)
-                        }
-
-                    Text("Toggle mode: double-tap to start, single tap to stop (modifier keys like Fn) · Hold mode: press and hold to record")
-                        .font(.caption2).foregroundColor(.secondary)
-                }
-                .onChange(of: hotkeyConfig.keyCode) { _ in HotkeyManager.shared.updateConfig(hotkeyConfig) }
-                .onChange(of: hotkeyConfig.modifiers) { _ in HotkeyManager.shared.updateConfig(hotkeyConfig) }
+                hotkeySection
 
                 Divider()
 
-                // ── Groq (STT + AI correction) ──
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Groq API Key", systemImage: "key.fill")
-                        .font(.subheadline).bold()
+                sttSection
 
-                    Text("Used for both transcription (\(sttProvider.defaultModel)) and AI correction (\(llmProvider.defaultModel))")
-                        .font(.caption).foregroundColor(.secondary)
+                Divider()
 
-                    SecureField("gsk_…", text: $groqKey)
-                        .textFieldStyle(.roundedBorder)
-
-                    HStack {
-                        Button("Save") { saveKey() }.buttonStyle(.borderedProminent)
-                        Button("Test") { testKey() }
-                        if !groqMsg.isEmpty { Text(groqMsg).font(.caption) }
-                    }
-
-                    Text("Get a free key at console.groq.com · Or set GROQ_API_KEY in ~/.zshrc to skip entering a key")
-                        .font(.caption2).foregroundColor(.secondary)
-                }
+                polishSection
 
                 Text("💡 Fix words the STT keeps mis-transcribing via Dictionary…")
                     .font(.caption2).foregroundColor(.secondary)
@@ -79,48 +45,221 @@ struct SettingsView: View {
             }
             .padding(20)
         }
-        .frame(width: 460, height: 420)
-        .onAppear { loadKey() }
-    }
-
-    // MARK: Groq key (shared by STT + LLM)
-    private func loadKey() {
-        groqKey = STTSettings.savedKeyFile(for: sttProvider)
-        if groqKey.isEmpty {
-            groqKey = (try? String(contentsOfFile: KeyStore.dir + "/llm_groq.key", encoding: .utf8))?
-                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        .frame(width: 520, height: 640)
+        .onAppear {
+            loadSTTFields()
+            loadPolishFields()
         }
     }
 
-    private func applyKey() {
-        STTSettings.providerID = "groq"
-        LLMSettings.providerID = "groq"
-        let t = groqKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !t.isEmpty {
-            STTSettings.saveKey(t, for: sttProvider)
-            LLMSettings.saveKey(t, for: llmProvider)
+    private var hotkeySection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Global Hotkey", systemImage: "keyboard")
+                .font(.subheadline).bold()
+
+            HStack(spacing: 12) {
+                Text("Shortcut:").font(.caption)
+                HotkeyRecorderView(hotkey: $hotkeyConfig, isRecording: $isRecordingHotkey)
+                    .frame(width: 180, height: 30)
+                Button(isRecordingHotkey ? "Listening…" : "Change") {
+                    isRecordingHotkey.toggle()
+                }
+                .disabled(isRecordingHotkey)
+                Button("Reset") {
+                    hotkeyConfig = .default
+                    HotkeyManager.shared.updateConfig(hotkeyConfig)
+                }
+            }
+
+            Toggle("Hold to talk (press & hold to record, release to stop)", isOn: $hotkeyConfig.isHoldMode)
+                .font(.caption)
+                .onChange(of: hotkeyConfig.isHoldMode) { _ in
+                    HotkeyManager.shared.updateConfig(hotkeyConfig)
+                }
+
+            Text("Toggle mode: double-tap to start, single tap to stop (modifier keys like Fn) · Hold mode: press and hold to record")
+                .font(.caption2).foregroundColor(.secondary)
+        }
+        .onChange(of: hotkeyConfig.keyCode) { _ in HotkeyManager.shared.updateConfig(hotkeyConfig) }
+        .onChange(of: hotkeyConfig.modifiers) { _ in HotkeyManager.shared.updateConfig(hotkeyConfig) }
+    }
+
+    private var sttSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Speech to Text", systemImage: "waveform")
+                .font(.subheadline).bold()
+
+            Picker("Provider", selection: $sttProviderID) {
+                ForEach(STTRegistry.all) { provider in
+                    Text(provider.name).tag(provider.id)
+                }
+            }
+            .onChange(of: sttProviderID) { _ in loadSTTFields() }
+
+            SecureField(sttProvider.envKey, text: $sttKey)
+                .textFieldStyle(.roundedBorder)
+
+            TextField("Model", text: $sttModel)
+                .textFieldStyle(.roundedBorder)
+
+            TextField("Endpoint", text: $sttEndpoint)
+                .textFieldStyle(.roundedBorder)
+
+            HStack {
+                Button("Save STT") { saveSTTSettings() }.buttonStyle(.borderedProminent)
+                Button("Test") { testSTTKey() }
+                if !sttMsg.isEmpty { Text(sttMsg).font(.caption) }
+            }
+
+            Text("Default: Groq \(STTRegistry.provider(id: "groq").defaultModel). Typhoon ASR is available as \(STTRegistry.provider(id: "typhoon").defaultModel).")
+                .font(.caption2).foregroundColor(.secondary)
         }
     }
 
-    private func saveKey() {
-        applyKey()
-        groqMsg = "✅ Saved"
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { groqMsg = "" }
+    private var polishSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Polish Text", systemImage: "sparkles")
+                .font(.subheadline).bold()
+
+            Picker("Provider", selection: $polishProviderID) {
+                ForEach(LLMRegistry.all) { provider in
+                    Text(provider.name).tag(provider.id)
+                }
+            }
+            .onChange(of: polishProviderID) { _ in loadPolishFields() }
+
+            SecureField(polishProvider.envKey, text: $polishKey)
+                .textFieldStyle(.roundedBorder)
+
+            TextField("Model", text: $polishModel)
+                .textFieldStyle(.roundedBorder)
+
+            TextField("Endpoint", text: $polishEndpoint)
+                .textFieldStyle(.roundedBorder)
+
+            HStack {
+                Button("Save Polish") { savePolishSettings() }.buttonStyle(.borderedProminent)
+                Button("Test") { testPolishKey() }
+                if !polishMsg.isEmpty { Text(polishMsg).font(.caption) }
+            }
+
+            Text("Default: Typhoon \(LLMRegistry.provider(id: "typhoon").defaultModel). Use OPENTYPHOON_API_KEY or paste a key here.")
+                .font(.caption2).foregroundColor(.secondary)
+        }
     }
 
-    private func testKey() {
-        applyKey()
-        guard STTSettings.key(for: sttProvider) != nil else { groqMsg = "⚠️ Enter API key first"; return }
+    // MARK: Speech to text
 
-        groqMsg = "⏳ Testing…"
-        guard let url = URL(string: "https://api.groq.com/openai/v1/models") else { return }
+    private func loadSTTFields() {
+        let provider = sttProvider
+        sttKey = STTSettings.savedKeyFile(for: provider)
+        sttModel = STTSettings.model(for: provider)
+        sttEndpoint = STTSettings.endpointString(for: provider)
+        sttMsg = ""
+    }
+
+    private func saveSTTSettings() {
+        let provider = sttProvider
+        STTSettings.providerID = provider.id
+        STTSettings.saveKey(sttKey, for: provider)
+        STTSettings.saveModel(sttModel, for: provider)
+        STTSettings.saveEndpoint(sttEndpoint, for: provider)
+        sttMsg = "✅ Saved"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { sttMsg = "" }
+    }
+
+    private func testSTTKey() {
+        saveSTTSettings()
+        let provider = sttProvider
+        guard STTSettings.key(for: provider) != nil else {
+            sttMsg = "⚠️ Enter API key first"
+            return
+        }
+        guard provider.style == .openAI, let url = modelsURL(from: sttEndpoint) else {
+            sttMsg = "✅ Saved"
+            return
+        }
+        sttMsg = "⏳ Testing…"
+        testBearerKey(url: url, key: STTSettings.key(for: provider)!) { code in
+            sttMsg = code == 200 ? "✅ Key is valid" : "❌ Invalid key (code \(code))"
+        }
+    }
+
+    // MARK: Polish text
+
+    private func loadPolishFields() {
+        let provider = polishProvider
+        polishKey = LLMSettings.savedKeyFile(for: provider)
+        polishModel = LLMSettings.model(for: provider)
+        polishEndpoint = LLMSettings.endpointString(for: provider)
+        polishMsg = ""
+    }
+
+    private func savePolishSettings() {
+        let provider = polishProvider
+        LLMSettings.providerID = provider.id
+        LLMSettings.saveKey(polishKey, for: provider)
+        LLMSettings.saveModel(polishModel, for: provider)
+        LLMSettings.saveEndpoint(polishEndpoint, for: provider)
+        polishMsg = "✅ Saved"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { polishMsg = "" }
+    }
+
+    private func testPolishKey() {
+        savePolishSettings()
+        let provider = polishProvider
+        guard LLMSettings.key(for: provider) != nil else {
+            polishMsg = "⚠️ Enter API key first"
+            return
+        }
+        guard provider.style == .openAI, let url = URL(string: polishEndpoint) else {
+            polishMsg = "✅ Saved"
+            return
+        }
+        polishMsg = "⏳ Testing…"
+        testChatKey(url: url, key: LLMSettings.key(for: provider)!, model: polishModel) { code in
+            polishMsg = code == 200 ? "✅ Key is valid" : "❌ Invalid key (code \(code))"
+        }
+    }
+
+    private func modelsURL(from endpoint: String) -> URL? {
+        var base = endpoint.trimmingCharacters(in: .whitespacesAndNewlines)
+        for suffix in ["/chat/completions", "/audio/transcriptions"] {
+            if base.hasSuffix(suffix) {
+                base.removeLast(suffix.count)
+                break
+            }
+        }
+        if base.hasSuffix("/") { base.removeLast() }
+        guard !base.isEmpty else { return nil }
+        return URL(string: base + "/models")
+    }
+
+    private func testBearerKey(url: URL, key: String, completion: @escaping (Int) -> Void) {
         var req = URLRequest(url: url)
-        req.setValue("Bearer \(STTSettings.key(for: sttProvider)!)", forHTTPHeaderField: "Authorization")
+        req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         URLSession.shared.dataTask(with: req) { _, resp, _ in
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-            DispatchQueue.main.async {
-                groqMsg = code == 200 ? "✅ Key is valid" : "❌ Invalid key (code \(code))"
-            }
+            DispatchQueue.main.async { completion(code) }
+        }.resume()
+    }
+
+    private func testChatKey(url: URL, key: String, model: String, completion: @escaping (Int) -> Void) {
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        req.timeoutInterval = 30
+        req.httpBody = try? JSONSerialization.data(withJSONObject: [
+            "model": model,
+            "max_tokens": 1,
+            "messages": [
+                ["role": "user", "content": "ping"],
+            ],
+        ])
+        URLSession.shared.dataTask(with: req) { _, resp, _ in
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            DispatchQueue.main.async { completion(code) }
         }.resume()
     }
 }

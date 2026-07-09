@@ -37,6 +37,10 @@ enum LLMRegistry {
                     defaultEndpoint: "https://api.groq.com/openai/v1/chat/completions",
                     defaultModel: "llama-3.3-70b-versatile",
                     envKey: "GROQ_API_KEY", style: .openAI),
+        LLMProvider(id: "typhoon", name: "Typhoon",
+                    defaultEndpoint: "https://api.opentyphoon.ai/v1/chat/completions",
+                    defaultModel: "typhoon-v2.1-12b-instruct",
+                    envKey: "OPENTYPHOON_API_KEY", style: .openAI),
         LLMProvider(id: "openrouter", name: "OpenRouter",
                     defaultEndpoint: "https://openrouter.ai/api/v1/chat/completions",
                     defaultModel: "google/gemini-2.0-flash-001",
@@ -74,7 +78,7 @@ enum LLMSettings {
     private static let providerKey = "llm.provider"
 
     static var providerID: String {
-        get { defaults.string(forKey: providerKey) ?? "groq" }
+        get { defaults.string(forKey: providerKey) ?? "typhoon" }
         set { defaults.set(newValue, forKey: providerKey) }
     }
 
@@ -99,6 +103,17 @@ enum LLMSettings {
         return ShellEnv.value(p.envKey)
     }
 
+    static func savedKeyFile(for p: LLMProvider) -> String {
+        if let k = try? String(contentsOfFile: keyPath(p), encoding: .utf8) {
+            return k.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        if p.id == "deepseek",
+           let k = try? String(contentsOfFile: KeyStore.dir + "/deepseek.key", encoding: .utf8) {
+            return k.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return ""
+    }
+
     static func saveKey(_ key: String, for p: LLMProvider) {
         try? FileManager.default.createDirectory(atPath: KeyStore.dir, withIntermediateDirectories: true)
         let t = key.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -117,6 +132,10 @@ enum LLMSettings {
 
     static func saveModel(_ model: String, for p: LLMProvider) {
         defaults.set(model.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "llm.model.\(p.id)")
+    }
+
+    static func savedModel(for p: LLMProvider) -> String {
+        defaults.string(forKey: "llm.model.\(p.id)") ?? ""
     }
 
     // MARK: endpoint
