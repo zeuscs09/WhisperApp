@@ -4,7 +4,7 @@ import Foundation
 /// - elevenlabs: ElevenLabs Scribe (multipart, header xi-api-key, language ISO 639-3)
 /// - openAI: OpenAI / Groq / custom (multipart, Bearer auth, language ISO 639-1)
 struct STTProvider: Identifiable, Hashable {
-    enum Style: String { case elevenlabs, openAI }
+    enum Style: String { case elevenlabs, openAI, gemini }
 
     let id: String
     let name: String
@@ -40,6 +40,10 @@ enum STTRegistry {
                     defaultEndpoint: "https://api.opentyphoon.ai/v1/audio/transcriptions",
                     defaultModel: "typhoon-asr-realtime",
                     envKey: "OPENTYPHOON_API_KEY", style: .openAI),
+        STTProvider(id: "gemini", name: "Gemini Audio",
+                    defaultEndpoint: "https://generativelanguage.googleapis.com/v1beta/models",
+                    defaultModel: "gemini-3.5-flash",
+                    envKey: "GEMINI_API_KEY", style: .gemini),
         STTProvider(id: "stt_custom", name: "Custom (OpenAI-compatible)",
                     defaultEndpoint: "",
                     defaultModel: "",
@@ -49,6 +53,22 @@ enum STTRegistry {
     static func provider(id: String) -> STTProvider {
         all.first { $0.id == id } ?? all[0]
     }
+}
+
+enum STTComparisonSettings {
+    private static let defaults = UserDefaults.standard
+
+    static var isEnabled: Bool {
+        get { defaults.bool(forKey: "stt.compare.enabled") }
+        set { defaults.set(newValue, forKey: "stt.compare.enabled") }
+    }
+
+    static var providerID: String {
+        get { defaults.string(forKey: "stt.compare.provider") ?? "gemini" }
+        set { defaults.set(newValue, forKey: "stt.compare.provider") }
+    }
+
+    static var current: STTProvider { STTRegistry.provider(id: providerID) }
 }
 
 /// Manages STT provider settings: selected provider + key/model/endpoint per provider (mirrors LLMSettings)

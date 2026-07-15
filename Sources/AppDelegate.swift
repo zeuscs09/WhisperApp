@@ -15,6 +15,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDele
     private var settingsWindow: NSWindow?
     private var aboutWindow: NSWindow?
     private var dictionaryWindow: NSWindow?
+    private var comparisonWindow: NSWindow?
 
     private var toggleItem: NSMenuItem!
     private var cloudItem: NSMenuItem!
@@ -103,6 +104,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDele
         settings.target = self
         settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
         menu.addItem(settings)
+
+        let comparisons = NSMenuItem(
+            title: "STT Comparisons…",
+            action: #selector(openComparisons),
+            keyEquivalent: ""
+        )
+        comparisons.target = self
+        comparisons.image = NSImage(
+            systemSymbolName: "arrow.left.arrow.right",
+            accessibilityDescription: nil
+        )
+        menu.addItem(comparisons)
 
         let updates = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
         updates.target = self
@@ -201,6 +214,28 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDele
         aboutWindow?.makeKeyAndOrderFront(nil)
     }
 
+    @objc private func openComparisons() {
+        if comparisonWindow == nil {
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 760, height: 520),
+                styleMask: [.titled, .closable, .resizable],
+                backing: .buffered,
+                defer: false
+            )
+            window.title = "STT Comparisons"
+            window.contentView = NSHostingView(
+                rootView: STTComparisonView(store: STTComparisonStore.shared)
+            )
+            window.isReleasedWhenClosed = false
+            window.delegate = self
+            window.center()
+            comparisonWindow = window
+        }
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        comparisonWindow?.makeKeyAndOrderFront(nil)
+    }
+
     @objc private func openDictionary() {
         if dictionaryWindow == nil {
             let w = NSWindow(
@@ -221,7 +256,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDele
     // Return to menu-bar mode when a window closes (hide from Dock)
     func windowWillClose(_ notification: Notification) {
         let win = notification.object as? NSWindow
-        if win === settingsWindow || win === aboutWindow || win === dictionaryWindow {
+        if win === settingsWindow || win === aboutWindow || win === dictionaryWindow || win === comparisonWindow {
             NSApp.setActivationPolicy(.accessory)
         }
     }

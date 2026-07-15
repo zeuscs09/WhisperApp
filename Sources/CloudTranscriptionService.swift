@@ -16,8 +16,13 @@ class CloudTranscriptionService {
         return (style == .elevenlabs) ? lang.iso3 : lang.code
     }
 
-    func transcribe(fileURL: URL, language: String, completion: @escaping (String?) -> Void) {
-        let p = provider
+    func transcribe(
+        fileURL: URL,
+        language: String,
+        using requestedProvider: STTProvider? = nil,
+        completion: @escaping (String?) -> Void
+    ) {
+        let p = requestedProvider ?? provider
         guard let key = STTSettings.key(for: p) else {
             print("❌ No key found for \(p.name) (configure in Settings or set env \(p.envKey))")
             completion(nil); return
@@ -28,6 +33,17 @@ class CloudTranscriptionService {
         }
         guard let fileData = try? Data(contentsOf: fileURL) else {
             completion(nil); return
+        }
+
+        if p.style == .gemini {
+            transcribeWithGemini(
+                fileData: fileData,
+                language: language,
+                provider: p,
+                key: key,
+                completion: completion
+            )
+            return
         }
 
         let boundary = "Boundary-\(UUID().uuidString)"
@@ -41,6 +57,8 @@ class CloudTranscriptionService {
             req.setValue(key, forHTTPHeaderField: "xi-api-key")
         case .openAI:
             req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        case .gemini:
+            break
         }
         req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
@@ -58,6 +76,15 @@ class CloudTranscriptionService {
         field(modelField, STTSettings.model(for: p))
         if let lang = langCode(language, style: p.style) {
             field(langField, lang)
+        }
+        if p.style == .openAI {
+            field(
+                "prompt",
+                STTContextPrompt.make(
+                    language: language,
+                    dictionaryHint: CorrectionDictionary.shared.hintForPrompt
+                )
+            )
         }
 
         // Audio file
@@ -85,6 +112,49 @@ class CloudTranscriptionService {
                 print("❌ \(p.name) response: \(json)")
                 completion(nil)
             }
+        }.resume()
+    }
+
+    private func transcribeWithGemini(
+        fileData: Data,
+        language: String,
+        provider: STTProvider,
+        key: String,
+        completion: @escaping (String?) -> Void
+    ) {
+        let request: URLRequest
+        do {
+            request = try GeminiAudioAPI.makeRequest(
+                endpoint: STTSettings.endpointString(for: provider),
+                model: STTSettings.model(for: provider),
+                apiKey: key,
+                audioData: fileData,
+                language: language,
+                dictionaryHint: CorrectionDictionary.shared.hintForPrompt
+            )
+        } catch {
+            print("❌ \(provider.name) request: \(error.localizedDescription)")
+            completion(nil)
+            return
+        }
+
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error = error {
+                print("❌ \(provider.name) error: \(error.localizedDescription)")
+                completion(nil)
+                return
+            }
+            guard let data = data else {
+                completion(nil)
+                return
+            }
+            if let text = GeminiAudioAPI.extractText(from: data) {
+                completion(text)
+                return
+            }
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            print("❌ \(provider.name) response could not be parsed (code \(code))")
+            completion(nil)
         }.resume()
     }
 }

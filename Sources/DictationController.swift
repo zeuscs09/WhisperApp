@@ -27,6 +27,15 @@ class DictationController: ObservableObject {
     private let whisper = WhisperService()
     private let cloud = CloudTranscriptionService()
     private let correction = TextCorrectionService()
+    private lazy var parallelSTT = ParallelSTTRunner { [weak self] url, language, provider, completion in
+        guard let self else { completion(nil); return }
+        self.cloud.transcribe(
+            fileURL: url,
+            language: language,
+            using: provider,
+            completion: completion
+        )
+    }
     private var processing = false
     private var cancellables = Set<AnyCancellable>()
 
@@ -117,13 +126,52 @@ class DictationController: ObservableObject {
         }
 
         if useCloudSTT {
-            cloud.transcribe(fileURL: url, language: lang) { result in
-                try? FileManager.default.removeItem(at: url)
-                afterSTT(result)
+            let primary = STTSettings.current
+            let comparison = STTComparisonSettings.current
+            let shouldCompare = STTComparisonSettings.isEnabled && comparison.id != primary.id
+
+            if shouldCompare {
+                parallelSTT.run(
+                    fileURL: url,
+                    language: lang,
+                    primary: primary,
+                    comparison: comparison,
+                    onPrimary: afterSTT
+                ) { [weak self] pair in
+                    guard let self else { return }
+                    try? FileManager.default.removeItem(at: url)
+                    self.saveComparison(pair, primary: primary, comparison: comparison)
+                }
+            } else {
+                cloud.transcribe(fileURL: url, language: lang) { result in
+                    try? FileManager.default.removeItem(at: url)
+                    afterSTT(result)
+                }
             }
         } else {
             whisper.language = lang
             whisper.transcribe(fileURL: url) { result in afterSTT(result) }
+        }
+    }
+
+    private func saveComparison(
+        _ pair: ParallelSTTResult,
+        primary: STTProvider,
+        comparison: STTProvider
+    ) {
+        let primaryText = pair.primary.map(stripSoundAnnotations) ?? "No result"
+        let comparisonText = pair.comparison.map(stripSoundAnnotations) ?? "No result"
+        let record = STTComparisonRecord(
+            timestamp: Date(),
+            primaryProvider: primary.name,
+            primaryModel: STTSettings.model(for: primary),
+            primaryText: primaryText,
+            comparisonProvider: comparison.name,
+            comparisonModel: STTSettings.model(for: comparison),
+            comparisonText: comparisonText
+        )
+        DispatchQueue.main.async {
+            STTComparisonStore.shared.append(record)
         }
     }
 

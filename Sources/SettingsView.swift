@@ -12,6 +12,14 @@ struct SettingsView: View {
     @State private var sttEndpoint = ""
     @State private var sttMsg = ""
 
+    // A/B speech to text
+    @State private var compareEnabled = STTComparisonSettings.isEnabled
+    @State private var comparisonProviderID = STTComparisonSettings.providerID
+    @State private var comparisonKey = ""
+    @State private var comparisonModel = ""
+    @State private var comparisonEndpoint = ""
+    @State private var comparisonMsg = ""
+
     // Polish text
     @State private var polishProviderID = LLMSettings.providerID
     @State private var polishKey = ""
@@ -20,6 +28,7 @@ struct SettingsView: View {
     @State private var polishMsg = ""
 
     private var sttProvider: STTProvider { STTRegistry.provider(id: sttProviderID) }
+    private var comparisonProvider: STTProvider { STTRegistry.provider(id: comparisonProviderID) }
     private var polishProvider: LLMProvider { LLMRegistry.provider(id: polishProviderID) }
 
     var body: some View {
@@ -48,6 +57,7 @@ struct SettingsView: View {
         .frame(width: 520, height: 640)
         .onAppear {
             loadSTTFields()
+            loadComparisonFields()
             loadPolishFields()
         }
     }
@@ -94,7 +104,10 @@ struct SettingsView: View {
                     Text(provider.name).tag(provider.id)
                 }
             }
-            .onChange(of: sttProviderID) { _ in loadSTTFields() }
+            .onChange(of: sttProviderID) { _ in
+                loadSTTFields()
+                loadComparisonFields()
+            }
 
             SecureField(sttProvider.envKey, text: $sttKey)
                 .textFieldStyle(.roundedBorder)
@@ -113,6 +126,41 @@ struct SettingsView: View {
 
             Text("Default: Groq \(STTRegistry.provider(id: "groq").defaultModel). Typhoon ASR is available as \(STTRegistry.provider(id: "typhoon").defaultModel).")
                 .font(.caption2).foregroundColor(.secondary)
+
+            Divider().padding(.vertical, 4)
+
+            Toggle(isOn: $compareEnabled) {
+                Label("A/B STT Comparison", systemImage: "arrow.left.arrow.right")
+                    .font(.subheadline).bold()
+            }
+            .onChange(of: compareEnabled) { enabled in
+                STTComparisonSettings.isEnabled = enabled
+            }
+
+            if compareEnabled {
+                Picker("Compare with", selection: $comparisonProviderID) {
+                    ForEach(STTRegistry.all.filter { $0.id != sttProviderID }) { provider in
+                        Text(provider.name).tag(provider.id)
+                    }
+                }
+                .onChange(of: comparisonProviderID) { _ in loadComparisonFields() }
+
+                SecureField(comparisonProvider.envKey, text: $comparisonKey)
+                    .textFieldStyle(.roundedBorder)
+
+                TextField("Comparison model", text: $comparisonModel)
+                    .textFieldStyle(.roundedBorder)
+
+                TextField("Comparison endpoint", text: $comparisonEndpoint)
+                    .textFieldStyle(.roundedBorder)
+
+                HStack {
+                    Button("Save A/B") { saveComparisonSettings() }
+                        .buttonStyle(.borderedProminent)
+                    Button("Test") { testComparisonKey() }
+                    if !comparisonMsg.isEmpty { Text(comparisonMsg).font(.caption) }
+                }
+            }
         }
     }
 
@@ -158,6 +206,18 @@ struct SettingsView: View {
         sttMsg = ""
     }
 
+    private func loadComparisonFields() {
+        if comparisonProviderID == sttProviderID {
+            comparisonProviderID = sttProviderID == "gemini" ? "groq" : "gemini"
+            STTComparisonSettings.providerID = comparisonProviderID
+        }
+        let provider = comparisonProvider
+        comparisonKey = STTSettings.savedKeyFile(for: provider)
+        comparisonModel = STTSettings.model(for: provider)
+        comparisonEndpoint = STTSettings.endpointString(for: provider)
+        comparisonMsg = ""
+    }
+
     private func saveSTTSettings() {
         let provider = sttProvider
         STTSettings.providerID = provider.id
@@ -175,13 +235,43 @@ struct SettingsView: View {
             sttMsg = "⚠️ Enter API key first"
             return
         }
-        guard provider.style == .openAI, let url = modelsURL(from: sttEndpoint) else {
-            sttMsg = "✅ Saved"
+        sttMsg = "⏳ Testing…"
+        testSTTProvider(
+            provider,
+            key: STTSettings.key(for: provider)!,
+            model: sttModel,
+            endpoint: sttEndpoint
+        ) { code in
+            sttMsg = code == 200 ? "✅ Key is valid" : "❌ Invalid key (code \(code))"
+        }
+    }
+
+    private func saveComparisonSettings() {
+        let provider = comparisonProvider
+        STTComparisonSettings.isEnabled = compareEnabled
+        STTComparisonSettings.providerID = provider.id
+        STTSettings.saveKey(comparisonKey, for: provider)
+        STTSettings.saveModel(comparisonModel, for: provider)
+        STTSettings.saveEndpoint(comparisonEndpoint, for: provider)
+        comparisonMsg = "✅ Saved"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { comparisonMsg = "" }
+    }
+
+    private func testComparisonKey() {
+        saveComparisonSettings()
+        let provider = comparisonProvider
+        guard let key = STTSettings.key(for: provider) else {
+            comparisonMsg = "⚠️ Enter API key first"
             return
         }
-        sttMsg = "⏳ Testing…"
-        testBearerKey(url: url, key: STTSettings.key(for: provider)!) { code in
-            sttMsg = code == 200 ? "✅ Key is valid" : "❌ Invalid key (code \(code))"
+        comparisonMsg = "⏳ Testing…"
+        testSTTProvider(
+            provider,
+            key: key,
+            model: comparisonModel,
+            endpoint: comparisonEndpoint
+        ) { code in
+            comparisonMsg = code == 200 ? "✅ Key is valid" : "❌ Invalid key (code \(code))"
         }
     }
 
@@ -242,6 +332,31 @@ struct SettingsView: View {
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
             DispatchQueue.main.async { completion(code) }
         }.resume()
+    }
+
+    private func testSTTProvider(
+        _ provider: STTProvider,
+        key: String,
+        model: String,
+        endpoint: String,
+        completion: @escaping (Int) -> Void
+    ) {
+        switch provider.style {
+        case .openAI:
+            guard let url = modelsURL(from: endpoint) else { completion(0); return }
+            testBearerKey(url: url, key: key, completion: completion)
+        case .gemini:
+            let base = endpoint.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            guard let url = URL(string: "\(base)/\(model)") else { completion(0); return }
+            var request = URLRequest(url: url)
+            request.setValue(key, forHTTPHeaderField: "x-goog-api-key")
+            URLSession.shared.dataTask(with: request) { _, response, _ in
+                let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+                DispatchQueue.main.async { completion(code) }
+            }.resume()
+        case .elevenlabs:
+            completion(200)
+        }
     }
 
     private func testChatKey(url: URL, key: String, model: String, completion: @escaping (Int) -> Void) {
