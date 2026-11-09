@@ -29,14 +29,16 @@ class DictationController: ObservableObject {
     private let correction = TextCorrectionService()
     private lazy var parallelSTT = ParallelSTTRunner { [weak self] url, language, provider, completion in
         guard let self else { completion(nil); return }
-        self.cloud.transcribe(
-            fileURL: url,
-            language: language,
-            using: provider,
-            completion: completion
-        )
+        self.cloud.transcribe(fileURL: url, language: language, using: provider) { result in
+            if provider.id == STTSettings.current.id, case .failure(let failure) = result {
+                self.primarySTTFailure = failure.message(provider: provider.name)
+            }
+            completion(try? result.get())
+        }
     }
     private var processing = false
+    /// Set just before afterSTT runs on the same callback, and consumed by it.
+    private var primarySTTFailure: String?
     private var cancellables = Set<AnyCancellable>()
 
     init() {
@@ -96,13 +98,18 @@ class DictationController: ObservableObject {
             guard let self = self else { return }
             // ลบคำบรรยายเสียง/เหตุการณ์ที่ STT เติมมา เช่น (เสียงลม) (wind) [background noise]
             let text = (result.map { self.stripSoundAnnotations($0) }) ?? ""
+            let failure = self.primarySTTFailure
+            self.primarySTTFailure = nil
             guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                let message = failure ?? "No audio detected"
                 DispatchQueue.main.async {
-                    self.status = "⚠️ No audio detected"
-                    self.stage = .error("No audio detected")
+                    self.status = "⚠️ " + message
+                    self.stage = .error(message)
                     self.processing = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-                        if self?.stage == .error("No audio detected") { self?.stage = .idle }
+                    // A provider failure needs action, so leave enough time to read it.
+                    let visibleFor = failure == nil ? 1.5 : 4.0
+                    DispatchQueue.main.asyncAfter(deadline: .now() + visibleFor) { [weak self] in
+                        if self?.stage == .error(message) { self?.stage = .idle }
                     }
                 }
                 return
@@ -143,9 +150,12 @@ class DictationController: ObservableObject {
                     self.saveComparison(pair, primary: primary, comparison: comparison)
                 }
             } else {
-                cloud.transcribe(fileURL: url, language: lang) { result in
+                cloud.transcribe(fileURL: url, language: lang, using: primary) { [weak self] result in
                     try? FileManager.default.removeItem(at: url)
-                    afterSTT(result)
+                    if case .failure(let failure) = result {
+                        self?.primarySTTFailure = failure.message(provider: primary.name)
+                    }
+                    afterSTT(try? result.get())
                 }
             }
         } else {

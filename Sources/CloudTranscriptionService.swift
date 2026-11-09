@@ -16,23 +16,24 @@ class CloudTranscriptionService {
         return (style == .elevenlabs) ? lang.iso3 : lang.code
     }
 
+    /// `.success(nil)` means the provider answered but heard no speech.
     func transcribe(
         fileURL: URL,
         language: String,
         using requestedProvider: STTProvider? = nil,
-        completion: @escaping (String?) -> Void
+        completion: @escaping (Result<String?, STTFailure>) -> Void
     ) {
         let p = requestedProvider ?? provider
         guard let key = STTSettings.key(for: p) else {
             print("❌ No key found for \(p.name) (configure in Settings or set env \(p.envKey))")
-            completion(nil); return
+            completion(.failure(.missingKey)); return
         }
         guard let endpoint = STTSettings.endpoint(for: p) else {
             print("❌ Invalid endpoint for \(p.name)")
-            completion(nil); return
+            completion(.failure(.invalidEndpoint)); return
         }
         guard let fileData = try? Data(contentsOf: fileURL) else {
-            completion(nil); return
+            completion(.failure(.unreadableAudio)); return
         }
 
         if p.style == .gemini {
@@ -95,22 +96,27 @@ class CloudTranscriptionService {
         body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
         req.httpBody = body
 
-        URLSession.shared.dataTask(with: req) { data, _, error in
+        URLSession.shared.dataTask(with: req) { data, response, error in
             if let error = error {
                 print("❌ \(p.name) error: \(error.localizedDescription)")
-                completion(nil); return
+                completion(.failure(.network)); return
+            }
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if let failure = STTFailure.fromHTTP(statusCode: code, data: data ?? Data()) {
+                print("❌ \(p.name) failed (code \(code))")
+                completion(.failure(failure)); return
             }
             guard let data = data,
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                completion(nil); return
+                completion(.success(nil)); return
             }
             // Both styles return { "text": "..." }
             if let text = json["text"] as? String {
                 let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                completion(trimmed.isEmpty ? nil : trimmed)
+                completion(.success(trimmed.isEmpty ? nil : trimmed))
             } else {
                 print("❌ \(p.name) response: \(json)")
-                completion(nil)
+                completion(.success(nil))
             }
         }.resume()
     }
@@ -120,7 +126,7 @@ class CloudTranscriptionService {
         language: String,
         provider: STTProvider,
         key: String,
-        completion: @escaping (String?) -> Void
+        completion: @escaping (Result<String?, STTFailure>) -> Void
     ) {
         let request: URLRequest
         do {
@@ -134,27 +140,23 @@ class CloudTranscriptionService {
             )
         } catch {
             print("❌ \(provider.name) request: \(error.localizedDescription)")
-            completion(nil)
+            completion(.failure(.invalidEndpoint))
             return
         }
 
         URLSession.shared.dataTask(with: request) { data, response, error in
             if let error = error {
                 print("❌ \(provider.name) error: \(error.localizedDescription)")
-                completion(nil)
-                return
-            }
-            guard let data = data else {
-                completion(nil)
-                return
-            }
-            if let text = GeminiAudioAPI.extractText(from: data) {
-                completion(text)
+                completion(.failure(.network))
                 return
             }
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-            print("❌ \(provider.name) response could not be parsed (code \(code))")
-            completion(nil)
+            if let failure = STTFailure.fromHTTP(statusCode: code, data: data ?? Data()) {
+                print("❌ \(provider.name) failed (code \(code))")
+                completion(.failure(failure))
+                return
+            }
+            completion(.success(data.flatMap(GeminiAudioAPI.extractText(from:))))
         }.resume()
     }
 }
