@@ -23,6 +23,11 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 - Lead fixed 2 one-liners: mic icon was 14x18 dp in a 96 dp circle (`scaleType=center` → `fitCenter` + 28dp padding); Settings `clipToPadding=false` let content scroll under the status bar.
 - Gotcha: `am force-stop com.game.whisper` also kills the IME → system falls back to Samsung keyboard. Use `am start -f 0x04000000` for screenshots.
 
+## 2026-11-30 owner field notes
+- Gemini STT works on the owner's phone (so the Gemini key/billing is OK now). Owner: Thai quality about the same as ElevenLabs.
+- Owner is on ElevenLabs Creator.
+- Pending owner decisions: iPhone model for testing; paid Apple Developer account?
+
 ## No-Gradle checks (scratchpad, rerun anytime)
 - `kcheck.sh`: kotlinc 2.0.21 from ~/.gradle + JUnit on core/stt/WavEncoder + tests
 - `acheck.sh`: aapt2 link + compile all main Kotlin against android-35
