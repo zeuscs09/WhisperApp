@@ -283,3 +283,107 @@ is now uniform: no `advanceUntilIdle()` in this file). Where drain depth could m
 ### Still unverified by me
 No kotlinc/JUnit here. The traces above are read against `DictationController.kt` line by line; the lead's run
 is the gate.
+
+## Round 4 (brief 04 — keyboard + settings UI)
+
+Owner verdict was "a bit ugly"; the brief listed four concrete defects. All UI work, no production *logic*
+changed (`DictationController`, `ElevenLabsSttClient`, `WavEncoder`, `TranscriptParser` untouched — verified
+they still import no Android types), so all 58 existing tests are unaffected. 7 new JVM tests in
+`LevelHistoryTest` (65 total).
+
+### Theme name for the manifest
+**`Theme.Whisper`** — defined in `res/values/themes.xml` (parent `Theme.DeviceDefault.Light.NoActionBar`) and
+`res/values-night/themes.xml` (parent `Theme.DeviceDefault.NoActionBar`), same style name in both so the system
+light/dark mode selects automatically. The lead needs to set, in `AndroidManifest.xml` on `<application>`:
+
+```xml
+android:theme="@style/Theme.Whisper"
+```
+
+replacing the current `@android:style/Theme.DeviceDefault.Light`. (I did not touch the manifest, per the brief.)
+
+### Colour tokens (light `values/colors.xml`, dark `values-night/colors.xml`, identical names)
+`surface`, `key`, `key_pressed`, `on_key`, `primary`, `on_primary`, `recording`, `error_text`, `hint_text` — all
+nine exactly as the brief's table. Added one extra token the brief implies but does not name: `key_ripple`
+(25%-alpha `on_key`) for the `<ripple>` colour. Light/night key sets verified identical (diff empty); every
+`@color/` reference in XML resolves in **both** files.
+
+The old names `whisper_keyboard_background` / `whisper_status_text` are **gone** (replaced by `surface` /
+`on_key`); both of their two former references were inside the layouts I rewrote, so nothing is left dangling
+(checked with a script over all `@color/`, `R.color.*` and Kotlin references).
+
+### Keyboard layout (`res/layout/keyboard.xml`)
+Follows the brief's dp spec literally: status row 40dp (WaveformView / small spinner + text / tappable message,
+mutually exclusive via `GONE`), 96dp mic circle in a `FrameLayout` with `layout_gravity="center_horizontal"`
+(so it is horizontally centred), `LevelRingView` 96dp behind it, 16dp gap to the hint, bottom row 52dp with
+weights 1/3/1/1 and a single `layout_marginEnd="8dp"` on the first three keys (last key has no trailing margin,
+so there are exactly 3 equal gaps). Root padding 12dp sides / 8dp top / 8dp bottom.
+
+Risk worth flagging: at weights 1:3:1:1 the narrow keys are 52dp wide on a 360dp screen (passes ≥48dp) but
+~45dp on a 320dp-wide phone (fails the lead's ≥48dp check). `android:minWidth="48dp"` is set but `layout_width="0dp"`
++ weight wins, so `minWidth` does not actually enforce it. On the S25 Ultra (~480dp) all keys are ≥52dp, so the
+brief's check passes; if small phones matter later, the fix is a fixed minimum via a `ConstraintLayout` or
+per-key `layout_width="wrap_content"` with weight — deliberately not done here, since the brief specifies weights.
+
+### Icons
+Vector drawables with standard Material path data: `ic_mic`, `ic_globe` (language), `ic_backspace`,
+`ic_return` (keyboard_return), `ic_space_bar` (space_bar). Tinted through `android:tint` on the vector
+(`@color/on_key`, `ic_mic` uses `@color/on_primary`). All five keys are `ImageButton`s with a `contentDescription`
+string in EN and TH. The mic's `imageTintList` is also set at runtime from `ColorStateList.valueOf(...)` so the
+idle/recording/busy recolour of the *circle* never changes the glyph colour.
+
+### States (brief table)
+- Idle / Inserting: `primary` circle, `on_primary` glyph, empty status row, hint "Hold to talk".
+- Recording: `recording` circle, `scaleX/Y = 1.06`, ring scale `1.0 + 0.35 * level` animated 80 ms
+  (`LevelRingView`), `WaveformView` fed from the same `Recording(level)` state, hint "Release to send" in
+  `primary`, cleared at mic-down.
+- Transcribing / Cleaning: `primary` at 50% alpha, `isEnabled = false` (not pressable), spinner + existing
+  status text, hint `INVISIBLE` (keeps its height — no jump).
+- Message: as Idle, message text in `error_text`, tap behaviour unchanged (`TAP_TO_PASTE` commits;
+  `NO_MIC_PERMISSION` / `MISSING_KEY` open Settings).
+
+### Behaviour additions
+- Backspace long-press: first delete on DOWN, then repeat after 400 ms and every 60 ms, cancelled on
+  UP/CANCEL and in `onDestroy`. Selection deleting unchanged (`getSelectedText` → `commitText("", 1)`).
+- Haptic `KEYBOARD_TAP` on every key's ACTION_DOWN.
+
+### Settings screen
+Edge-to-edge insets applied with `ViewCompat.setOnApplyWindowInsetsListener` on the root `ScrollView`
+(`systemBars | displayCutout | ime`), added to the existing padding (not replacing it) so the title can no
+longer sit under the status bar. Restructured into ① Microphone ② Keyboard ③ ElevenLabs key cards, each with a
+status mark (✓ Done / Not yet in `primary` / `hint_text`) refreshed in `onResume`, then Language and Advanced
+(model id + the still-disabled clean-up block). Cards: 16dp radius, `key` colour, 16dp padding (`bg_card.xml`).
+
+Three strings became orphans in the restructure and were removed from **both** locales:
+`settings_stt_section` (superseded by step ③), `settings_keyboard_enabled`, `settings_keyboard_disabled`
+(superseded by the ✓ / not-yet marks). EN and TH now both hold 53 strings, key sets identical (diff empty).
+
+### `LevelHistoryTest` — the production line each test would catch
+`LevelHistory` is the only new testable logic; `WaveformView`/`LevelRingView` are pure drawing.
+
+- `starts empty` → `LevelHistory.kt` field init `var size: Int = 0`. Initialise `size` to `capacity` and the
+  test fails (size 0 expected).
+- `values come back oldest to newest` → `LevelHistory.kt` in `values()`: `val start = if (size < capacity) 0 else next`.
+  Change `0` to `next` and the order assertion fails.
+- `overwrites the oldest sample when full` → `LevelHistory.kt` in `push()`: `next = (next + 1) % capacity`.
+  Drop the modulo (`next + 1`) and it throws ArrayIndexOutOfBounds on the fourth push.
+- `size never exceeds the capacity` → `LevelHistory.kt` in `push()`: `if (size < capacity) size++`.
+  Make it unconditional `size++` and the test sees size 10 instead of 2.
+- `clear empties the buffer and it can be reused` → `LevelHistory.kt` in `clear()`: `next = 0` (and `size = 0`).
+  Remove `next = 0` and after 2 pushes + clear the next push lands at index 2, so `values()` is wrong.
+- `default capacity is 32` → `LevelHistory.kt`: `const val CAPACITY: Int = 32`. Change to 16 and the assertions fail.
+- `rejects a non positive capacity` → `LevelHistory.kt` init: `require(capacity > 0)`. Remove it and the test
+  fails because no exception is thrown.
+
+### Verified by reading only (no runner here)
+- XML well-formed: all 11 files under `res/` parse.
+- Every `R.id.*` in Kotlin exists in a layout; every `@+id` is reachable except `status_spinner`, which the
+  framework drives (indeterminate) and which has no Kotlin reference by design.
+- Every `R.string.*` / `@string/*` exists in EN **and** TH (parity diff empty, 53 each).
+- Every `R.color.*` / `@color/*` exists in `values/` **and** `values-night/` (parity diff empty).
+- Every `@drawable/*` / `R.drawable.*` exists.
+- No unused imports in any `.kt`; braces/parens balanced in all 25 Kotlin files.
+
+### Not done / for the lead
+- Manifest `android:theme` → `@style/Theme.Whisper` (lead owns the manifest).
+- The ≥48dp bottom-key check on phones narrower than ~360dp: see the risk note above.

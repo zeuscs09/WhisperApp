@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -16,6 +17,8 @@ import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.game.whisper.core.Language
 import com.game.whisper.ime.Imes
 import com.game.whisper.settings.AppSettings
@@ -38,7 +41,9 @@ class SettingsActivity : Activity() {
     private lateinit var apiKeyStatus: TextView
     private lateinit var modelField: EditText
     private lateinit var languageSpinner: Spinner
-    private lateinit var keyboardStatus: TextView
+    private lateinit var micStepStatus: TextView
+    private lateinit var keyboardStepStatus: TextView
+    private lateinit var apiStepStatus: TextView
     private lateinit var micPermissionButton: Button
     private lateinit var cleanupSwitch: Switch
 
@@ -47,6 +52,7 @@ class SettingsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
+        applyWindowInsets()
 
         settings = AppSettings(this)
         secretStore = KeystoreSecretStore(this)
@@ -55,7 +61,9 @@ class SettingsActivity : Activity() {
         apiKeyStatus = findViewById(R.id.api_key_status)
         modelField = findViewById(R.id.field_model_id)
         languageSpinner = findViewById(R.id.spinner_language)
-        keyboardStatus = findViewById(R.id.keyboard_status)
+        micStepStatus = findViewById(R.id.mic_step_status)
+        keyboardStepStatus = findViewById(R.id.keyboard_step_status)
+        apiStepStatus = findViewById(R.id.api_step_status)
         micPermissionButton = findViewById(R.id.button_mic_permission)
         cleanupSwitch = findViewById(R.id.switch_cleanup)
 
@@ -68,8 +76,7 @@ class SettingsActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        refreshMicPermission()
-        refreshKeyboardStatus()
+        refreshSteps()
     }
 
     override fun onRequestPermissionsResult(
@@ -79,8 +86,37 @@ class SettingsActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQUEST_MIC) {
-            refreshMicPermission()
+            refreshSteps()
         }
+    }
+
+    /**
+     * Edge-to-edge on targetSdk 35: content draws under the status bar by default.
+     * Pad the root ScrollView by the system bars, cutout and IME insets instead of
+     * hard-coding a top margin.
+     */
+    private fun applyWindowInsets() {
+        val root = findViewById<View>(R.id.settings_root)
+        val basePaddingTop = root.paddingTop
+        val basePaddingBottom = root.paddingBottom
+        val basePaddingStart = root.paddingStart
+        val basePaddingEnd = root.paddingEnd
+
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            view.setPadding(
+                basePaddingStart + bars.left,
+                basePaddingTop + bars.top,
+                basePaddingEnd + bars.right,
+                basePaddingBottom + bars.bottom
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
     }
 
     // ---- Setup ------------------------------------------------------------
@@ -171,11 +207,30 @@ class SettingsActivity : Activity() {
         apiKeyStatus.text = getString(
             if (present) R.string.settings_api_key_saved else R.string.settings_api_key_missing
         )
+        apiStepStatus.text = getString(
+            if (present) R.string.step_status_done else R.string.step_status_pending
+        )
+        apiStepStatus.setTextColor(
+            ContextCompat.getColor(this, if (present) R.color.primary else R.color.hint_text)
+        )
+    }
+
+    /** Refreshes the three numbered setup marks; called from onResume and after a grant. */
+    private fun refreshSteps() {
+        refreshMicPermission()
+        refreshKeyboardStatus()
+        refreshApiKeyStatus()
     }
 
     private fun refreshMicPermission() {
         val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
+        micStepStatus.text = getString(
+            if (granted) R.string.step_status_done else R.string.step_status_pending
+        )
+        micStepStatus.setTextColor(
+            ContextCompat.getColor(this, if (granted) R.color.primary else R.color.hint_text)
+        )
         micPermissionButton.text = getString(
             if (granted) R.string.settings_mic_granted else R.string.settings_allow_mic
         )
@@ -184,8 +239,11 @@ class SettingsActivity : Activity() {
 
     private fun refreshKeyboardStatus() {
         val enabled = Imes.isWhisperEnabled(this)
-        keyboardStatus.text = getString(
-            if (enabled) R.string.settings_keyboard_enabled else R.string.settings_keyboard_disabled
+        keyboardStepStatus.text = getString(
+            if (enabled) R.string.step_status_done else R.string.step_status_pending
+        )
+        keyboardStepStatus.setTextColor(
+            ContextCompat.getColor(this, if (enabled) R.color.primary else R.color.hint_text)
         )
     }
 

@@ -18,6 +18,11 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 - **Owner: dictation works in LINE (Thai + English mixed, inserted into the field).**
 - Seen, to fix in next brief: GLOBE key label wraps ("GLO/BE") — key too narrow, use an icon; SettingsActivity content goes under the top bar (edge-to-edge on targetSdk 35+, needs window insets).
 
+## 2026-11-30 00:25 brief 04 UI
+- Pi: 200 s, one round. Incremental build 7 s, 65/65 tests. Measured on S25 Ultra (3.75 px/dp) from screenshots (uiautomator dump does not include the IME window): bottom keys 55x52 / 167x52 / 55x52 / 55x52 dp, gaps 9 dp equal, side margins 12.5/12.5, mic 95.6 dp centred (-0.3 dp); light + dark both OK.
+- Lead fixed 2 one-liners: mic icon was 14x18 dp in a 96 dp circle (`scaleType=center` → `fitCenter` + 28dp padding); Settings `clipToPadding=false` let content scroll under the status bar.
+- Gotcha: `am force-stop com.game.whisper` also kills the IME → system falls back to Samsung keyboard. Use `am start -f 0x04000000` for screenshots.
+
 ## No-Gradle checks (scratchpad, rerun anytime)
 - `kcheck.sh`: kotlinc 2.0.21 from ~/.gradle + JUnit on core/stt/WavEncoder + tests
 - `acheck.sh`: aapt2 link + compile all main Kotlin against android-35
@@ -31,4 +36,5 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 ## Pi scorecard
 | Brief | Rounds | Good | Bad |
 |---|---|---|---|
+| 04 UI | 1; 200 s | layout met every measured target (52 dp keys, equal gaps, 96 dp centred mic), light/dark tokens, icons, waveform, settings cards | mic icon too small; settings scrolled under status bar (`clipToPadding=false`) |
 | 01 skeleton | 3 (01 + fix 02 + fix 03); 400+160+100 s | 43 files/3.3k lines in 400 s, $0.03; build files right; all code compiles first try; good NOTES/QUESTIONS; 2 of 3 named mutations bite | 12/15 controller tests wrong (clock never advanced) though it said it checked them; quota check on 2xx (lead's ambiguous spec); Save key can crash; round 2 tests still wrong (coroutines-test virtual time) until given the exact cause+recipe. Pattern: prod code accurate, tests it cannot run are its weak spot |

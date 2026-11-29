@@ -1,175 +1,331 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Settings (brief 04): edge-to-edge with insets applied at runtime to this root
+  ScrollView, three numbered setup cards, then Language and Advanced cards.
+-->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/surface"
+    android:clipToPadding="true"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="24dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/settings_title"
-            android:textAppearance="?android:attr/textAppearanceLarge"
-            android:paddingBottom="4dp" />
+            android:textColor="@color/on_key"
+            android:textSize="28sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
             android:text="@string/settings_subtitle"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:paddingBottom="16dp" />
+            android:textColor="@color/hint_text"
+            android:textSize="13sp" />
 
-        <!-- Setup buttons -->
-        <Button
-            android:id="@+id/button_mic_permission"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_allow_mic" />
-
-        <Button
-            android:id="@+id/button_enable_keyboard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_enable_keyboard" />
-
-        <Button
-            android:id="@+id/button_choose_keyboard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_choose_keyboard" />
-
-        <TextView
-            android:id="@+id/keyboard_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:paddingTop="4dp"
-            android:paddingBottom="16dp" />
-
-        <!-- ElevenLabs STT -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_stt_section"
-            android:textStyle="bold"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp" />
-
-        <EditText
-            android:id="@+id/field_api_key"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textPassword"
-            android:hint="@string/settings_api_key_hint"
-            android:importantForAutofill="no" />
-
+        <!-- ① Microphone -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/step_microphone"
+                    android:textColor="@color/on_key"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/mic_step_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textSize="13sp"
+                    android:textColor="@color/hint_text" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/button_mic_permission"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_key_ripple"
+                android:text="@string/settings_allow_mic"
+                android:textAllCaps="false"
+                android:textColor="@color/on_key" />
+        </LinearLayout>
+
+        <!-- ② Keyboard -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/step_keyboard"
+                    android:textColor="@color/on_key"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/keyboard_step_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textSize="13sp"
+                    android:textColor="@color/hint_text" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/button_enable_keyboard"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_key_ripple"
+                android:text="@string/settings_enable_keyboard"
+                android:textAllCaps="false"
+                android:textColor="@color/on_key" />
+
+            <Button
+                android:id="@+id/button_choose_keyboard"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_key_ripple"
+                android:text="@string/settings_choose_keyboard"
+                android:textAllCaps="false"
+                android:textColor="@color/on_key" />
+        </LinearLayout>
+
+        <!-- ③ ElevenLabs key -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/step_api_key"
+                    android:textColor="@color/on_key"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/api_step_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textSize="13sp"
+                    android:textColor="@color/hint_text" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/api_key_status"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:textAppearance="?android:attr/textAppearanceSmall" />
+                android:layout_marginTop="8dp"
+                android:textSize="12sp"
+                android:textColor="@color/hint_text" />
 
-            <Button
-                android:id="@+id/button_save_key"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="wrap_content"
+            <EditText
+                android:id="@+id/field_api_key"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/settings_save" />
+                android:layout_marginTop="4dp"
+                android:importantForAutofill="no"
+                android:hint="@string/settings_api_key_hint"
+                android:inputType="textPassword"
+                android:textColor="@color/on_key"
+                android:textColorHint="@color/hint_text" />
 
-            <Button
-                android:id="@+id/button_clear_key"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/settings_clear" />
+                android:gravity="end"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/button_save_key"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_key_ripple"
+                    android:minWidth="88dp"
+                    android:text="@string/settings_save"
+                    android:textAllCaps="false"
+                    android:textColor="@color/on_key" />
+
+                <Button
+                    android:id="@+id/button_clear_key"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_key_ripple"
+                    android:minWidth="88dp"
+                    android:text="@string/settings_clear"
+                    android:textAllCaps="false"
+                    android:textColor="@color/on_key" />
+            </LinearLayout>
         </LinearLayout>
 
-        <TextView
+        <!-- Language -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/settings_model_label"
-            android:paddingTop="12dp" />
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <EditText
-            android:id="@+id/field_model_id"
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_language_label"
+                android:textColor="@color/on_key"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spinner_language"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+
+        <!-- Advanced -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text"
-            android:hint="@string/settings_model_hint"
-            android:importantForAutofill="no" />
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_language_label"
-            android:paddingTop="16dp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_advanced"
+                android:textColor="@color/on_key"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-        <Spinner
-            android:id="@+id/spinner_language"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/settings_model_label"
+                android:textColor="@color/hint_text"
+                android:textSize="12sp" />
 
-        <!-- AI clean-up (brief 2+) -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_cleanup_section"
-            android:textStyle="bold"
-            android:paddingTop="20dp"
-            android:paddingBottom="4dp" />
+            <EditText
+                android:id="@+id/field_model_id"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:hint="@string/settings_model_hint"
+                android:inputType="text"
+                android:textColor="@color/on_key"
+                android:textColorHint="@color/hint_text" />
 
-        <Switch
-            android:id="@+id/switch_cleanup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_cleanup_toggle"
-            android:enabled="false" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/settings_cleanup_section"
+                android:textColor="@color/on_key"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_cleanup_coming_soon"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:paddingBottom="8dp" />
+            <Switch
+                android:id="@+id/switch_cleanup"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:enabled="false"
+                android:text="@string/settings_cleanup_toggle"
+                android:textColor="@color/on_key" />
 
-        <EditText
-            android:id="@+id/field_cleanup_endpoint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textUri"
-            android:hint="@string/settings_cleanup_endpoint_hint"
-            android:enabled="false"
-            android:importantForAutofill="no" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_cleanup_coming_soon"
+                android:textColor="@color/hint_text"
+                android:textSize="12sp" />
 
-        <EditText
-            android:id="@+id/field_cleanup_model"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="text"
-            android:hint="@string/settings_cleanup_model_hint"
-            android:enabled="false"
-            android:importantForAutofill="no" />
+            <EditText
+                android:id="@+id/field_cleanup_endpoint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:importantForAutofill="no"
+                android:hint="@string/settings_cleanup_endpoint_hint"
+                android:inputType="textUri"
+                android:textColor="@color/on_key"
+                android:textColorHint="@color/hint_text" />
 
-        <EditText
-            android:id="@+id/field_cleanup_key"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textPassword"
-            android:hint="@string/settings_cleanup_key_hint"
-            android:enabled="false"
-            android:importantForAutofill="no" />
+            <EditText
+                android:id="@+id/field_cleanup_model"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:importantForAutofill="no"
+                android:hint="@string/settings_cleanup_model_hint"
+                android:inputType="text"
+                android:textColor="@color/on_key"
+                android:textColorHint="@color/hint_text" />
+
+            <EditText
+                android:id="@+id/field_cleanup_key"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:importantForAutofill="no"
+                android:hint="@string/settings_cleanup_key_hint"
+                android:inputType="textPassword"
+                android:textColor="@color/on_key"
+                android:textColorHint="@color/hint_text" />
+        </LinearLayout>
 
     </LinearLayout>
 

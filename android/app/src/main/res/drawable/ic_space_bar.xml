@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Icons "space_bar" -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="@color/on_key">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M18,9v4H6V9H4v6h16V9z" />
+</vector>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material-3-style colour tokens, dark. Same names as values/colors.xml. -->
+<resources>
+    <color name="surface">#FF1C1A17</color>
+    <color name="key">#FF2F2C27</color>
+    <color name="key_pressed">#FF3D3933</color>
+    <color name="on_key">#FFEDE8DD</color>
+    <color name="primary">#FFE08A68</color>
+    <color name="on_primary">#FF1C1A17</color>
+    <color name="recording">#FFF0A07F</color>
+    <color name="error_text">#FFFFB4A1</color>
+    <color name="hint_text">#FFA89F94</color>
+
+    <!-- Ripple colour on key press (25% of on_key). -->
+    <color name="key_ripple">#40EDE8DD</color>
+</resources>

@@ -1,10 +1,15 @@
 package com.game.whisper.ime
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.text.InputType
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
@@ -12,8 +17,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
-import android.widget.ProgressBar
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.game.whisper.R
@@ -39,9 +43,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * The keyboard (spec 2.2/2.3). Inflates [R.layout.keyboard] with a hold-to-talk
- * MIC key, SPACE, BACKSPACE, ENTER and a globe key, plus a status line, and
- * delegates all dictation logic to [DictationController].
+ * The keyboard (spec 2.2/2.3, brief 04). Inflates [R.layout.keyboard]: a status
+ * row (waveform / spinner / message), a 96dp hold-to-talk mic with a level ring,
+ * a hint line and a bottom row of icon keys. All dictation logic lives in
+ * [DictationController].
  */
 class WhisperImeService : InputMethodService() {
 
@@ -54,9 +59,16 @@ class WhisperImeService : InputMethodService() {
     private lateinit var imeTextSink: ImeTextSink
 
     private var keyboardView: View? = null
+    private var statusWaveform: WaveformView? = null
+    private var statusProgress: View? = null
+    private var statusProgressText: TextView? = null
     private var statusLine: TextView? = null
-    private var levelBar: ProgressBar? = null
-    private var micButton: Button? = null
+    private var micRing: LevelRingView? = null
+    private var micButton: ImageButton? = null
+    private var hintText: TextView? = null
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var repeatRunnable: Runnable? = null
 
     private var lastEditorInfo: EditorInfo? = null
 
@@ -86,24 +98,36 @@ class WhisperImeService : InputMethodService() {
 
     override fun onCreateInputView(): View {
         val view = layoutInflater.inflate(R.layout.keyboard, null)
+
+        val waveform = view.findViewById<WaveformView>(R.id.status_waveform)
+        val progress = view.findViewById<View>(R.id.status_progress)
+        val progressText = view.findViewById<TextView>(R.id.status_progress_text)
         val status = view.findViewById<TextView>(R.id.status_line)
-        val bar = view.findViewById<ProgressBar>(R.id.level_bar)
-        val mic = view.findViewById<Button>(R.id.key_mic)
-        val space = view.findViewById<Button>(R.id.key_space)
-        val backspace = view.findViewById<Button>(R.id.key_backspace)
-        val enter = view.findViewById<Button>(R.id.key_enter)
-        val globe = view.findViewById<Button>(R.id.key_globe)
+        val ring = view.findViewById<LevelRingView>(R.id.mic_ring)
+        val mic = view.findViewById<ImageButton>(R.id.key_mic)
+        val hint = view.findViewById<TextView>(R.id.hint_text)
+        val globe = view.findViewById<ImageButton>(R.id.key_globe)
+        val space = view.findViewById<ImageButton>(R.id.key_space)
+        val backspace = view.findViewById<ImageButton>(R.id.key_backspace)
+        val enter = view.findViewById<ImageButton>(R.id.key_enter)
 
         wireMic(mic)
-        space.setOnClickListener { commitSpace() }
-        backspace.setOnClickListener { deleteBackward() }
-        enter.setOnClickListener { performEnter() }
-        globe.setOnClickListener { switchKeyboard() }
+        wireTapKey(space) { commitSpace() }
+        wireBackspace(backspace)
+        wireTapKey(enter) { performEnter() }
+        wireTapKey(globe) { switchKeyboard() }
 
         keyboardView = view
+        statusWaveform = waveform
+        statusProgress = progress
+        statusProgressText = progressText
         statusLine = status
-        levelBar = bar
+        micRing = ring
         micButton = mic
+        hintText = hint
+
+        // Re-apply the last known state so a re-inflated view is not blank.
+        render(controller.state.value)
         return view
     }
 
@@ -126,26 +150,32 @@ class WhisperImeService : InputMethodService() {
     }
 
     override fun onDestroy() {
+        cancelRepeat()
         scope.cancel()
         recorder.stop()
         keyboardView = null
+        statusWaveform = null
+        statusProgress = null
+        statusProgressText = null
         statusLine = null
-        levelBar = null
+        micRing = null
         micButton = null
+        hintText = null
         super.onDestroy()
     }
 
-    // ---- Mic key ----------------------------------------------------------
+    // ---- Key wiring -------------------------------------------------------
 
-    private fun wireMic(mic: Button) {
+    private fun wireMic(mic: ImageButton) {
         mic.setOnTouchListener { view, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     if (!hasMicPermission()) {
                         controller.onMicPermissionMissing()
                         showSettings()
                     } else {
-                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        statusWaveform?.clearLevels()
                         controller.onMicDown()
                     }
                     true
@@ -164,6 +194,62 @@ class WhisperImeService : InputMethodService() {
         }
     }
 
+    /**
+     * A plain key: haptic tap on DOWN, the action on click (so the ripple and
+     * press state stay the framework's job). Returning false from the touch
+     * listener lets the button itself still receive the gesture.
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun wireTapKey(key: View, action: () -> Unit) {
+        key.setOnTouchListener { view, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            }
+            false
+        }
+        key.setOnClickListener { action() }
+    }
+
+    /**
+     * Backspace: haptic on down, delete on down, then repeat after 400 ms and
+     * every 60 ms until UP/CANCEL. Selection deleting is unchanged.
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun wireBackspace(key: View) {
+        key.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    deleteBackward()
+                    scheduleRepeat()
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    cancelRepeat()
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    private fun scheduleRepeat() {
+        cancelRepeat()
+        val runnable = object : Runnable {
+            override fun run() {
+                deleteBackward()
+                mainHandler.postDelayed(this, REPEAT_INTERVAL_MS)
+            }
+        }
+        repeatRunnable = runnable
+        mainHandler.postDelayed(runnable, REPEAT_DELAY_MS)
+    }
+
+    private fun cancelRepeat() {
+        repeatRunnable?.let { mainHandler.removeCallbacks(it) }
+        repeatRunnable = null
+    }
+
     // ---- State rendering --------------------------------------------------
 
     private fun observeState() {
@@ -173,43 +259,105 @@ class WhisperImeService : InputMethodService() {
     }
 
     private fun render(state: DictationState) {
-        val status = statusLine ?: return
-        val bar = levelBar ?: return
         val mic = micButton ?: return
+        val ring = micRing ?: return
+        val hint = hintText ?: return
+        val waveform = statusWaveform ?: return
+        val progress = statusProgress ?: return
+        val progressText = statusProgressText ?: return
+        val message = statusLine ?: return
+
+        // Everything hidden by default; each branch reveals what it needs.
+        waveform.visibility = View.GONE
+        progress.visibility = View.GONE
+        message.visibility = View.GONE
 
         when (state) {
-            is DictationState.Idle -> {
-                status.text = ""
-                bar.visibility = View.INVISIBLE
-                mic.isActivated = false
+            is DictationState.Idle, is DictationState.Inserting -> {
+                setMicIdle(mic, ring)
+                hint.visibility = View.VISIBLE
+                hint.setText(R.string.hint_hold_to_talk)
+                hint.setTextColor(ContextCompat.getColor(this, R.color.hint_text))
             }
+
             is DictationState.Recording -> {
-                status.text = getString(R.string.status_listening)
-                bar.visibility = View.VISIBLE
-                bar.progress = (state.level.coerceIn(0f, 1f) * 100f).toInt()
-                mic.isActivated = true
+                setMicRecording(mic, ring, state.level)
+                waveform.visibility = View.VISIBLE
+                waveform.pushLevel(state.level)
+                hint.visibility = View.VISIBLE
+                hint.setText(R.string.hint_release_to_send)
+                hint.setTextColor(ContextCompat.getColor(this, R.color.primary))
             }
+
             is DictationState.Transcribing -> {
-                status.text = getString(R.string.status_transcribing)
-                bar.visibility = View.INVISIBLE
-                mic.isActivated = false
+                setMicBusy(mic, ring)
+                progress.visibility = View.VISIBLE
+                progressText.setText(R.string.status_transcribing)
+                // Keep the hint's height but show no text.
+                hint.visibility = View.INVISIBLE
             }
+
             is DictationState.Cleaning -> {
-                status.text = getString(R.string.status_cleaning)
-                bar.visibility = View.INVISIBLE
-                mic.isActivated = false
+                setMicBusy(mic, ring)
+                progress.visibility = View.VISIBLE
+                progressText.setText(R.string.status_cleaning)
+                hint.visibility = View.INVISIBLE
             }
-            is DictationState.Inserting -> {
-                status.text = ""
-                bar.visibility = View.INVISIBLE
-                mic.isActivated = false
-            }
+
             is DictationState.Message -> {
-                status.text = messageText(state)
-                bar.visibility = View.INVISIBLE
-                mic.isActivated = false
-                status.setOnClickListener { handleMessageTap(state) }
+                setMicIdle(mic, ring)
+                message.visibility = View.VISIBLE
+                message.text = messageText(state)
+                message.setTextColor(ContextCompat.getColor(this, R.color.error_text))
+                message.setOnClickListener { handleMessageTap(state) }
+                hint.visibility = View.VISIBLE
+                hint.setText(R.string.hint_hold_to_talk)
+                hint.setTextColor(ContextCompat.getColor(this, R.color.hint_text))
             }
+        }
+    }
+
+    private fun setMicIdle(mic: ImageButton, ring: LevelRingView) {
+        mic.isClickable = true
+        mic.isEnabled = true
+        mic.scaleX = 1f
+        mic.scaleY = 1f
+        mic.alpha = 1f
+        tintMicBackground(mic, R.color.primary)
+        mic.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary))
+        ring.reset()
+    }
+
+    private fun setMicRecording(mic: ImageButton, ring: LevelRingView, level: Float) {
+        mic.isClickable = true
+        mic.isEnabled = true
+        mic.alpha = 1f
+        mic.scaleX = RECORDING_SCALE
+        mic.scaleY = RECORDING_SCALE
+        tintMicBackground(mic, R.color.recording)
+        mic.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary))
+        ring.setLevel(level)
+    }
+
+    private fun setMicBusy(mic: ImageButton, ring: LevelRingView) {
+        mic.isClickable = false
+        mic.isEnabled = false
+        mic.scaleX = 1f
+        mic.scaleY = 1f
+        mic.alpha = BUSY_ALPHA
+        tintMicBackground(mic, R.color.primary)
+        mic.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary))
+        ring.reset()
+    }
+
+    /** The mic circle is an oval shape drawable; recolour its solid fill in place. */
+    private fun tintMicBackground(mic: ImageButton, colorRes: Int) {
+        val background = mic.background
+        if (background is GradientDrawable) {
+            background.setColor(ContextCompat.getColor(this, colorRes))
+        } else {
+            mic.setBackgroundResource(R.drawable.bg_mic_circle)
+            (mic.background as? GradientDrawable)?.setColor(ContextCompat.getColor(this, colorRes))
         }
     }
 
@@ -316,5 +464,12 @@ class WhisperImeService : InputMethodService() {
             if (before.isEmpty()) return null
             return before[before.length - 1]
         }
+    }
+
+    private companion object {
+        const val RECORDING_SCALE = 1.06f
+        const val BUSY_ALPHA = 0.5f
+        const val REPEAT_DELAY_MS = 400L
+        const val REPEAT_INTERVAL_MS = 60L
     }
 }

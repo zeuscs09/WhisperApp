@@ -3,12 +3,16 @@
     <string name="app_name">Whisper</string>
     <string name="subtype_label">Whisper dictation</string>
 
-    <!-- Keyboard keys -->
-    <string name="key_mic">MIC</string>
-    <string name="key_space">SPACE</string>
-    <string name="key_backspace">DEL</string>
-    <string name="key_enter">ENTER</string>
-    <string name="key_globe">GLOBE</string>
+    <!-- Keyboard keys: icon content descriptions (no text labels on keys) -->
+    <string name="cd_switch_keyboard">Switch keyboard</string>
+    <string name="cd_mic">Microphone</string>
+    <string name="cd_space">Space</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_enter">Enter</string>
+
+    <!-- Keyboard hints under the mic -->
+    <string name="hint_hold_to_talk">Hold to talk</string>
+    <string name="hint_release_to_send">Release to send</string>
 
     <!-- Status line: STT failures (spec 2.4) -->
     <string name="status_missing_key">Add your ElevenLabs key in Settings</string>
@@ -34,10 +38,7 @@
     <string name="settings_allow_mic">Allow microphone</string>
     <string name="settings_mic_granted">Microphone allowed</string>
     <string name="settings_enable_keyboard">Enable Whisper keyboard</string>
-    <string name="settings_keyboard_enabled">Whisper keyboard is enabled</string>
-    <string name="settings_keyboard_disabled">Whisper keyboard is not enabled yet</string>
     <string name="settings_choose_keyboard">Choose keyboard</string>
-    <string name="settings_stt_section">ElevenLabs speech-to-text</string>
     <string name="settings_api_key_hint">ElevenLabs API key</string>
     <string name="settings_api_key_saved">Saved ✓</string>
     <string name="settings_api_key_missing">No key saved</string>
@@ -50,6 +51,12 @@
     <string name="settings_language_auto">Auto (Thai + English)</string>
     <string name="settings_language_thai">ไทย</string>
     <string name="settings_language_english">English</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="step_microphone">1. Microphone</string>
+    <string name="step_keyboard">2. Keyboard</string>
+    <string name="step_api_key">3. ElevenLabs key</string>
+    <string name="step_status_done">Done \u2713</string>
+    <string name="step_status_pending">Not yet</string>
     <string name="settings_cleanup_section">AI clean-up</string>
     <string name="settings_cleanup_toggle">Clean up text with AI</string>
     <string name="settings_cleanup_coming_soon">Coming soon in the next update.</string>

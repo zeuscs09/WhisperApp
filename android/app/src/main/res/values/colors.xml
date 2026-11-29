@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Material-3-style colour tokens, light. values-night/colors.xml has the dark twins. -->
 <resources>
-    <color name="whisper_keyboard_background">#FFF4F2EA</color>
-    <color name="whisper_status_text">#FF33110D</color>
+    <color name="surface">#FFF4F2EA</color>
+    <color name="key">#FFE7E1D4</color>
+    <color name="key_pressed">#FFD9D1C0</color>
+    <color name="on_key">#FF2B2520</color>
+    <color name="primary">#FFCD6F4D</color>
+    <color name="on_primary">#FFFFFFFF</color>
+    <color name="recording">#FFB4512F</color>
+    <color name="error_text">#FFA3341B</color>
+    <color name="hint_text">#FF6B625A</color>
+
+    <!-- Ripple colour on key press (25% of on_key). -->
+    <color name="key_ripple">#402B2520</color>
 </resources>

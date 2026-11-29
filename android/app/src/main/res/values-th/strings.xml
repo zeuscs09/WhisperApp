@@ -3,12 +3,16 @@
     <string name="app_name">Whisper</string>
     <string name="subtype_label">Whisper พิมพ์ด้วยเสียง</string>
 
-    <!-- Keyboard keys -->
-    <string name="key_mic">MIC</string>
-    <string name="key_space">เว้น</string>
-    <string name="key_backspace">ลบ</string>
-    <string name="key_enter">ENTER</string>
-    <string name="key_globe">เปลี่ยนคีย์บอร์ด</string>
+    <!-- Keyboard keys: icon content descriptions (no text labels on keys) -->
+    <string name="cd_switch_keyboard">เปลี่ยนคีย์บอร์ด</string>
+    <string name="cd_mic">ไมค์</string>
+    <string name="cd_space">เว้นวรรค</string>
+    <string name="cd_delete">ลบ</string>
+    <string name="cd_enter">ขึ้นบรรทัด</string>
+
+    <!-- Keyboard hints under the mic -->
+    <string name="hint_hold_to_talk">กดค้างเพื่อพูด</string>
+    <string name="hint_release_to_send">ปล่อยเพื่อส่ง</string>
 
     <!-- Status line: STT failures (spec 2.4) -->
     <string name="status_missing_key">ใส่ ElevenLabs key ในหน้าตั้งค่า</string>
@@ -34,10 +38,7 @@
     <string name="settings_allow_mic">อนุญาตไมโครโฟน</string>
     <string name="settings_mic_granted">อนุญาตไมโครโฟนแล้ว</string>
     <string name="settings_enable_keyboard">เปิดใช้คีย์บอร์ด Whisper</string>
-    <string name="settings_keyboard_enabled">คีย์บอร์ด Whisper เปิดใช้งานอยู่</string>
-    <string name="settings_keyboard_disabled">ยังไม่ได้เปิดใช้คีย์บอร์ด Whisper</string>
     <string name="settings_choose_keyboard">เลือกคีย์บอร์ด</string>
-    <string name="settings_stt_section">ElevenLabs ถอดเสียงเป็นข้อความ</string>
     <string name="settings_api_key_hint">ElevenLabs API key</string>
     <string name="settings_api_key_saved">บันทึกแล้ว ✓</string>
     <string name="settings_api_key_missing">ยังไม่มี key</string>
@@ -50,6 +51,12 @@
     <string name="settings_language_auto">อัตโนมัติ (ไทย + อังกฤษ)</string>
     <string name="settings_language_thai">ไทย</string>
     <string name="settings_language_english">English</string>
+    <string name="settings_advanced">ขั้นสูง</string>
+    <string name="step_microphone">1. ไมโครโฟน</string>
+    <string name="step_keyboard">2. คีย์บอร์ด</string>
+    <string name="step_api_key">3. ElevenLabs key</string>
+    <string name="step_status_done">เสร็จ ✓</string>
+    <string name="step_status_pending">ยังไม่ได้</string>
     <string name="settings_cleanup_section">AI เกลาข้อความ</string>
     <string name="settings_cleanup_toggle">เกลาข้อความด้วย AI</string>
     <string name="settings_cleanup_coming_soon">จะมาในอัปเดตถัดไป</string>
