@@ -26,6 +26,7 @@ import com.game.whisper.audio.AndroidAudioRecorder
 import com.game.whisper.audio.AudioRecorder
 import com.game.whisper.core.DictationController
 import com.game.whisper.core.DictationState
+import com.game.whisper.core.SttProvider
 import com.game.whisper.core.SystemClock
 import com.game.whisper.core.TextSink
 import com.game.whisper.core.UiMessage
@@ -33,7 +34,9 @@ import com.game.whisper.settings.AppSettings
 import com.game.whisper.settings.KeystoreSecretStore
 import com.game.whisper.settings.SecretStore
 import com.game.whisper.stt.ElevenLabsSttClient
+import com.game.whisper.stt.GeminiSttClient
 import com.game.whisper.stt.HttpTransport
+import com.game.whisper.stt.SttClient
 import com.game.whisper.stt.UrlConnectionTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -82,16 +85,15 @@ class WhisperImeService : InputMethodService() {
         imeTextSink = ImeTextSink(this)
         controller = DictationController(
             recorder = recorder,
-            stt = ElevenLabsSttClient(
-                transport = transport,
-                keyProvider = { secretStore.get(SecretStore.KEY_ELEVENLABS) },
-                modelId = { settings.sttModelId }
-            ),
+            // Built per dictation so switching provider in Settings takes effect
+            // without restarting the keyboard (brief 05).
+            stt = { provider -> buildSttClient(provider) },
             cleanup = null, // brief 2+
             textSink = imeTextSink,
             scope = scope,
             clock = SystemClock,
-            language = { settings.language }
+            language = { settings.language },
+            sttProvider = { settings.sttProvider }
         )
         observeState()
     }
@@ -250,6 +252,20 @@ class WhisperImeService : InputMethodService() {
         repeatRunnable = null
     }
 
+    /** Creates the client for [provider], reading its own key and model id. */
+    private fun buildSttClient(provider: SttProvider): SttClient = when (provider) {
+        SttProvider.ELEVENLABS -> ElevenLabsSttClient(
+            transport = transport,
+            keyProvider = { secretStore.get(SecretStore.KEY_ELEVENLABS) },
+            modelId = { settings.sttModelId(SttProvider.ELEVENLABS) }
+        )
+        SttProvider.GEMINI -> GeminiSttClient(
+            transport = transport,
+            keyProvider = { secretStore.get(SecretStore.KEY_GEMINI) },
+            modelId = { settings.sttModelId(SttProvider.GEMINI) }
+        )
+    }
+
     // ---- State rendering --------------------------------------------------
 
     private fun observeState() {
@@ -361,14 +377,25 @@ class WhisperImeService : InputMethodService() {
         }
     }
 
-    private fun messageText(state: DictationState.Message): String = when (state.message) {
-        UiMessage.MISSING_KEY -> getString(R.string.status_missing_key)
-        UiMessage.KEY_REJECTED -> getString(R.string.status_key_rejected)
-        UiMessage.QUOTA -> getString(R.string.status_quota)
-        UiMessage.RATE_LIMITED -> getString(R.string.status_rate_limited)
-        UiMessage.HTTP_ERROR -> getString(R.string.status_http_error, state.httpCode ?: 0)
+    private fun messageText(state: DictationState.Message): String {
+        val provider = state.providerName ?: settings.sttProvider.displayName
+        return messageTextFor(state, provider)
+    }
+
+    private fun messageTextFor(state: DictationState.Message, provider: String): String = when (state.message) {
+        UiMessage.MISSING_KEY -> getString(R.string.status_missing_key, provider)
+        UiMessage.KEY_REJECTED -> getString(R.string.status_key_rejected, provider)
+        // Gemini reports quota problems through billing wording, which reads
+        // differently from ElevenLabs' "out of credits" (brief 05).
+        UiMessage.QUOTA -> if (provider == SttProvider.GEMINI.displayName) {
+            getString(R.string.status_quota_gemini, provider)
+        } else {
+            getString(R.string.status_quota, provider)
+        }
+        UiMessage.RATE_LIMITED -> getString(R.string.status_rate_limited, provider)
+        UiMessage.HTTP_ERROR -> getString(R.string.status_http_error, provider, state.httpCode ?: 0)
         UiMessage.NETWORK -> getString(R.string.status_network)
-        UiMessage.BAD_RESPONSE -> getString(R.string.status_bad_response)
+        UiMessage.BAD_RESPONSE -> getString(R.string.status_bad_response, provider)
         UiMessage.NO_MIC_PERMISSION -> getString(R.string.status_no_mic_permission)
         UiMessage.MIC_BUSY -> getString(R.string.status_mic_busy)
         UiMessage.NO_SPEECH -> getString(R.string.status_no_speech)

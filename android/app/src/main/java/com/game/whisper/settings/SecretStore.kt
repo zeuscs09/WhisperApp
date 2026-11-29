@@ -17,6 +17,7 @@ interface SecretStore {
 
     companion object {
         const val KEY_ELEVENLABS: String = "elevenlabs_key"
+        const val KEY_GEMINI: String = "gemini_key"
         const val KEY_CLEANUP: String = "cleanup_key"
     }
 }

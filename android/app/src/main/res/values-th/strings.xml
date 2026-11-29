@@ -15,13 +15,13 @@
     <string name="hint_release_to_send">ปล่อยเพื่อส่ง</string>
 
     <!-- Status line: STT failures (spec 2.4) -->
-    <string name="status_missing_key">ใส่ ElevenLabs key ในหน้าตั้งค่า</string>
-    <string name="status_key_rejected">ElevenLabs: key ไม่ถูกต้อง</string>
-    <string name="status_quota">ElevenLabs: เครดิตหมด</string>
-    <string name="status_rate_limited">ElevenLabs: เรียกถี่เกินไป</string>
-    <string name="status_http_error">ElevenLabs: ผิดพลาด %1$d</string>
+    <string name="status_missing_key">ใส่ %1$s key ในหน้าตั้งค่า</string>
+    <string name="status_key_rejected">%1$s: key ไม่ถูกต้อง</string>
+    <string name="status_quota">%1$s: เครดิตหมด</string>
+    <string name="status_rate_limited">%1$s: เรียกถี่เกินไป</string>
+    <string name="status_http_error">%1$s: ผิดพลาด %2$d</string>
     <string name="status_network">ไม่มีอินเทอร์เน็ต</string>
-    <string name="status_bad_response">ElevenLabs: คำตอบผิดรูปแบบ</string>
+    <string name="status_bad_response">%1$s: คำตอบผิดรูปแบบ</string>
 
     <!-- Status line: other states (spec 2.5) -->
     <string name="status_no_mic_permission">อนุญาตไมค์ในหน้าตั้งค่า Whisper</string>
@@ -32,6 +32,12 @@
     <string name="status_transcribing">กำลังถอดความ…</string>
     <string name="status_cleaning">กำลังเกลาข้อความ…</string>
 
+    <!-- Gemini uses different quota wording than ElevenLabs (brief 05) -->
+    <string name="status_quota_gemini">%1$s: ติดปัญหา billing หรือโควตา</string>
+    <string name="provider_elevenlabs">ElevenLabs</string>
+    <string name="provider_gemini">Gemini</string>
+    <string name="settings_provider_label">ผู้ให้บริการถอดเสียง</string>
+
     <!-- Settings screen -->
     <string name="settings_title">Whisper</string>
     <string name="settings_subtitle">กด MIC บนคีย์บอร์ด Whisper ค้างไว้ พูด แล้วปล่อย ข้อความจะไปอยู่ในช่องที่กำลังพิมพ์</string>
@@ -39,14 +45,13 @@
     <string name="settings_mic_granted">อนุญาตไมโครโฟนแล้ว</string>
     <string name="settings_enable_keyboard">เปิดใช้คีย์บอร์ด Whisper</string>
     <string name="settings_choose_keyboard">เลือกคีย์บอร์ด</string>
-    <string name="settings_api_key_hint">ElevenLabs API key</string>
+    <string name="settings_api_key_hint">API key</string>
     <string name="settings_api_key_saved">บันทึกแล้ว ✓</string>
     <string name="settings_api_key_missing">ยังไม่มี key</string>
     <string name="settings_key_save_failed">บันทึก key ไม่สำเร็จ</string>
     <string name="settings_save">บันทึก</string>
     <string name="settings_clear">ลบ</string>
-    <string name="settings_model_label">รุ่นโมเดล (model id)</string>
-    <string name="settings_model_hint">scribe_v1</string>
+    <string name="settings_model_label">รุ่นโมเดล (เช่น scribe_v1)</string>
     <string name="settings_language_label">ภาษา</string>
     <string name="settings_language_auto">อัตโนมัติ (ไทย + อังกฤษ)</string>
     <string name="settings_language_thai">ไทย</string>

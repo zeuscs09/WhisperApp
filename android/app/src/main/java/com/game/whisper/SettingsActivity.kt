@@ -13,6 +13,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.RadioButton
 import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
@@ -20,6 +21,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.game.whisper.core.Language
+import com.game.whisper.core.SttProvider
 import com.game.whisper.ime.Imes
 import com.game.whisper.settings.AppSettings
 import com.game.whisper.settings.KeystoreSecretStore
@@ -39,7 +41,9 @@ class SettingsActivity : Activity() {
 
     private lateinit var apiKeyField: EditText
     private lateinit var apiKeyStatus: TextView
-    private lateinit var modelField: EditText
+    private lateinit var sttModelField: EditText
+    private lateinit var radioElevenLabs: RadioButton
+    private lateinit var radioGemini: RadioButton
     private lateinit var languageSpinner: Spinner
     private lateinit var micStepStatus: TextView
     private lateinit var keyboardStepStatus: TextView
@@ -59,7 +63,9 @@ class SettingsActivity : Activity() {
 
         apiKeyField = findViewById(R.id.field_api_key)
         apiKeyStatus = findViewById(R.id.api_key_status)
-        modelField = findViewById(R.id.field_model_id)
+        sttModelField = findViewById(R.id.field_stt_model)
+        radioElevenLabs = findViewById(R.id.radio_elevenlabs)
+        radioGemini = findViewById(R.id.radio_gemini)
         languageSpinner = findViewById(R.id.spinner_language)
         micStepStatus = findViewById(R.id.mic_step_status)
         keyboardStepStatus = findViewById(R.id.keyboard_step_status)
@@ -69,7 +75,7 @@ class SettingsActivity : Activity() {
 
         setupLanguageSpinner()
         setupApiKey()
-        setupModelId()
+        setupProvider()
         setupButtons()
         setupCleanupPlaceholder()
     }
@@ -151,7 +157,7 @@ class SettingsActivity : Activity() {
                 // GeneralSecurityException, ProviderException). Never crash on Save,
                 // and keep the typed text so the user can retry (spec 2.5).
                 val saved = try {
-                    secretStore.put(SecretStore.KEY_ELEVENLABS, value)
+                    secretStore.put(keyName(settings.sttProvider), value)
                     true
                 } catch (e: Exception) {
                     false
@@ -165,20 +171,54 @@ class SettingsActivity : Activity() {
             }
         }
         findViewById<Button>(R.id.button_clear_key).setOnClickListener {
-            secretStore.clear(SecretStore.KEY_ELEVENLABS)
+            secretStore.clear(keyName(settings.sttProvider))
             apiKeyField.setText("")
             refreshApiKeyStatus()
         }
     }
 
-    private fun setupModelId() {
-        modelField.setText(settings.sttModelId)
-        modelField.setOnFocusChangeListener { _, hasFocus ->
+    /**
+     * Provider selection (brief 05). One set of key + model fields is reused: on a
+     * provider change the model field is reloaded from that provider's own setting
+     * and the key status refers to that provider's key.
+     */
+    private fun setupProvider() {
+        radioElevenLabs.isChecked = settings.sttProvider == SttProvider.ELEVENLABS
+        radioGemini.isChecked = settings.sttProvider == SttProvider.GEMINI
+
+        radioElevenLabs.setOnClickListener { selectProvider(SttProvider.ELEVENLABS) }
+        radioGemini.setOnClickListener { selectProvider(SttProvider.GEMINI) }
+
+        sttModelField.setOnFocusChangeListener { _, hasFocus ->
             if (!hasFocus) {
-                settings.sttModelId = modelField.text.toString()
-                modelField.setText(settings.sttModelId)
+                settings.setSttModelId(settings.sttProvider, sttModelField.text.toString())
+                reloadModelField()
             }
         }
+        reloadModelField()
+    }
+
+    private fun selectProvider(provider: SttProvider) {
+        if (settings.sttProvider == provider) return
+        // Persist any pending edit for the outgoing provider before switching.
+        val pending = sttModelField.text.toString().trim()
+        if (pending.isNotEmpty()) {
+            settings.setSttModelId(settings.sttProvider, pending)
+        }
+        settings.sttProvider = provider
+        apiKeyField.setText("")
+        reloadModelField()
+        refreshApiKeyStatus()
+    }
+
+    private fun reloadModelField() {
+        sttModelField.setText(settings.sttModelId(settings.sttProvider))
+    }
+
+    /** SecretStore name of the currently selected provider's key. */
+    private fun keyName(provider: SttProvider): String = when (provider) {
+        SttProvider.ELEVENLABS -> SecretStore.KEY_ELEVENLABS
+        SttProvider.GEMINI -> SecretStore.KEY_GEMINI
     }
 
     private fun setupButtons() {
@@ -203,7 +243,7 @@ class SettingsActivity : Activity() {
     // ---- State ------------------------------------------------------------
 
     private fun refreshApiKeyStatus() {
-        val present = !secretStore.get(SecretStore.KEY_ELEVENLABS).isNullOrBlank()
+        val present = !secretStore.get(keyName(settings.sttProvider)).isNullOrBlank()
         apiKeyStatus.text = getString(
             if (present) R.string.settings_api_key_saved else R.string.settings_api_key_missing
         )

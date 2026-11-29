@@ -131,7 +131,7 @@
                 android:textColor="@color/on_key" />
         </LinearLayout>
 
-        <!-- ③ ElevenLabs key -->
+        <!-- ③ Speech-to-text provider + key -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -162,6 +162,54 @@
                     android:textSize="13sp"
                     android:textColor="@color/hint_text" />
             </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/settings_provider_label"
+                android:textColor="@color/hint_text"
+                android:textSize="12sp" />
+
+            <RadioGroup
+                android:id="@+id/group_provider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/radio_elevenlabs"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="@string/provider_elevenlabs"
+                    android:textColor="@color/on_key" />
+
+                <RadioButton
+                    android:id="@+id/radio_gemini"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="@string/provider_gemini"
+                    android:textColor="@color/on_key" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/settings_model_label"
+                android:textColor="@color/hint_text"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/field_stt_model"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:textColor="@color/on_key"
+                android:textColorHint="@color/hint_text" />
 
             <TextView
                 android:id="@+id/api_key_status"
@@ -250,24 +298,6 @@
                 android:textColor="@color/on_key"
                 android:textSize="16sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/settings_model_label"
-                android:textColor="@color/hint_text"
-                android:textSize="12sp" />
-
-            <EditText
-                android:id="@+id/field_model_id"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:importantForAutofill="no"
-                android:hint="@string/settings_model_hint"
-                android:inputType="text"
-                android:textColor="@color/on_key"
-                android:textColorHint="@color/hint_text" />
 
             <TextView
                 android:layout_width="match_parent"

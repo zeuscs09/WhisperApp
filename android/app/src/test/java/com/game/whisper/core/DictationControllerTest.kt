@@ -104,7 +104,9 @@ class DictationControllerTest {
         language: () -> Language = { Language.AUTO }
     ) = DictationController(
         recorder = recorder,
-        stt = stt,
+        // Brief 05 made the client per-dictation; these tests exercise the flow with
+        // one fake client, so the factory ignores the provider.
+        stt = { stt },
         cleanup = cleanup,
         textSink = sink,
         scope = scope,

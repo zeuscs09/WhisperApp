@@ -27,12 +27,13 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 class DictationController(
     private val recorder: AudioRecorder,
-    private val stt: SttClient,
+    private val stt: (SttProvider) -> SttClient,
     private val cleanup: CleanupClient?,
     private val textSink: TextSink,
     private val scope: CoroutineScope,
     private val clock: Clock = SystemClock,
     private val language: () -> Language = { Language.AUTO },
+    private val sttProvider: () -> SttProvider = { SttProvider.DEFAULT },
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val messageDurationMs: Long = MESSAGE_MS,
     private val shortMessageDurationMs: Long = SHORT_MESSAGE_MS
@@ -42,6 +43,7 @@ class DictationController(
     val state: StateFlow<DictationState> = _state.asStateFlow()
 
     private var recordingStartedAtMs = 0L
+    private var recordingProvider: SttProvider = SttProvider.DEFAULT
     private var fieldGeneration = 0
     private var recordingGeneration = -1
     private var pendingText: String? = null
@@ -68,6 +70,7 @@ class DictationController(
         }
 
         recordingStartedAtMs = clock.nowMs()
+        recordingProvider = sttProvider()
         recordingGeneration = fieldGeneration
         _state.value = DictationState.Recording(0f)
 
@@ -156,18 +159,19 @@ class DictationController(
             return
         }
 
-        startWork(samples, recordingGeneration)
+        startWork(samples, recordingGeneration, recordingProvider)
     }
 
-    private fun startWork(samples: ShortArray, generation: Int) {
+    private fun startWork(samples: ShortArray, generation: Int, provider: SttProvider) {
         workJob?.cancel()
         workJob = scope.launch {
             _state.value = DictationState.Transcribing
             val wav = WavEncoder.encode(samples)
             val currentLanguage = language()
 
+            val client = stt(provider)
             val transcriptResult = try {
-                withContext(ioDispatcher) { stt.transcribe(wav, currentLanguage) }
+                withContext(ioDispatcher) { client.transcribe(wav, currentLanguage) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -231,20 +235,33 @@ class DictationController(
     }
 
     private fun showFailure(failure: SttFailure) {
+        val provider = recordingProvider.displayName
         when (failure) {
-            SttFailure.MissingKey -> showMessage(UiMessage.MISSING_KEY)
-            SttFailure.KeyRejected -> showMessage(UiMessage.KEY_REJECTED)
-            SttFailure.Quota -> showMessage(UiMessage.QUOTA)
-            SttFailure.RateLimited -> showMessage(UiMessage.RATE_LIMITED)
+            SttFailure.MissingKey -> showMessage(UiMessage.MISSING_KEY, providerName = provider)
+            SttFailure.KeyRejected -> showMessage(UiMessage.KEY_REJECTED, providerName = provider)
+            SttFailure.Quota -> showMessage(UiMessage.QUOTA, providerName = provider)
+            SttFailure.RateLimited -> showMessage(UiMessage.RATE_LIMITED, providerName = provider)
             SttFailure.Network -> showMessage(UiMessage.NETWORK)
-            SttFailure.BadResponse -> showMessage(UiMessage.BAD_RESPONSE)
-            is SttFailure.Http -> _state.value = DictationState.Message(UiMessage.HTTP_ERROR, httpCode = failure.code)
-                .also { scheduleMessageClear(shortMessage = false) }
+            SttFailure.BadResponse -> showMessage(UiMessage.BAD_RESPONSE, providerName = provider)
+            is SttFailure.Http -> showMessage(
+                UiMessage.HTTP_ERROR,
+                httpCode = failure.code,
+                providerName = provider
+            )
         }
     }
 
-    private fun showMessage(message: UiMessage, shortMessage: Boolean = false) {
-        _state.value = DictationState.Message(message)
+    private fun showMessage(
+        message: UiMessage,
+        shortMessage: Boolean = false,
+        httpCode: Int? = null,
+        providerName: String? = null
+    ) {
+        _state.value = DictationState.Message(
+            message = message,
+            httpCode = httpCode,
+            providerName = providerName
+        )
         scheduleMessageClear(shortMessage)
     }
 

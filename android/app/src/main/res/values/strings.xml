@@ -15,13 +15,13 @@
     <string name="hint_release_to_send">Release to send</string>
 
     <!-- Status line: STT failures (spec 2.4) -->
-    <string name="status_missing_key">Add your ElevenLabs key in Settings</string>
-    <string name="status_key_rejected">ElevenLabs: key rejected</string>
-    <string name="status_quota">ElevenLabs: out of credits</string>
-    <string name="status_rate_limited">ElevenLabs: too many requests</string>
-    <string name="status_http_error">ElevenLabs: error %1$d</string>
+    <string name="status_missing_key">Add your %1$s key in Settings</string>
+    <string name="status_key_rejected">%1$s: key rejected</string>
+    <string name="status_quota">%1$s: out of credits</string>
+    <string name="status_rate_limited">%1$s: too many requests</string>
+    <string name="status_http_error">%1$s: error %2$d</string>
     <string name="status_network">No internet connection</string>
-    <string name="status_bad_response">ElevenLabs: unexpected response</string>
+    <string name="status_bad_response">%1$s: unexpected response</string>
 
     <!-- Status line: other states (spec 2.5) -->
     <string name="status_no_mic_permission">Allow microphone in Whisper settings</string>
@@ -32,6 +32,12 @@
     <string name="status_transcribing">Transcribing…</string>
     <string name="status_cleaning">Polishing…</string>
 
+    <!-- Gemini uses different quota wording than ElevenLabs (brief 05) -->
+    <string name="status_quota_gemini">%1$s: billing or quota problem</string>
+    <string name="provider_elevenlabs">ElevenLabs</string>
+    <string name="provider_gemini">Gemini</string>
+    <string name="settings_provider_label">Speech-to-text provider</string>
+
     <!-- Settings screen -->
     <string name="settings_title">Whisper</string>
     <string name="settings_subtitle">Hold the MIC key on the Whisper keyboard, speak, release. The text lands in the field you are typing in.</string>
@@ -39,14 +45,13 @@
     <string name="settings_mic_granted">Microphone allowed</string>
     <string name="settings_enable_keyboard">Enable Whisper keyboard</string>
     <string name="settings_choose_keyboard">Choose keyboard</string>
-    <string name="settings_api_key_hint">ElevenLabs API key</string>
+    <string name="settings_api_key_hint">API key</string>
     <string name="settings_api_key_saved">Saved ✓</string>
     <string name="settings_api_key_missing">No key saved</string>
     <string name="settings_key_save_failed">Could not save the key</string>
     <string name="settings_save">Save</string>
     <string name="settings_clear">Clear</string>
-    <string name="settings_model_label">Model id</string>
-    <string name="settings_model_hint">scribe_v1</string>
+    <string name="settings_model_label">Model id (e.g. scribe_v1)</string>
     <string name="settings_language_label">Language</string>
     <string name="settings_language_auto">Auto (Thai + English)</string>
     <string name="settings_language_thai">ไทย</string>
