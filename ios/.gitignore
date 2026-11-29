@@ -1,0 +1,6 @@
+Whisper.xcodeproj/
+xcuserdata/
+.build/
+DerivedData/
+*.xcuserstate
+.swiftpm/
