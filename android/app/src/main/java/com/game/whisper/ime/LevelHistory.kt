@@ -6,26 +6,59 @@ package com.game.whisper.ime
  *
  * A fresh buffer reports [size] 0 and an empty [values] array until the first
  * [push]; once full, each push overwrites the oldest sample.
+ *
+ * The [WaveformView] computes how many bars fit the status row and calls
+ * [resize] so the history holds exactly that many samples.
  */
-class LevelHistory(private val capacity: Int = CAPACITY) {
+class LevelHistory(capacity: Int = CAPACITY) {
 
     init {
         require(capacity > 0) { "capacity must be positive, was $capacity" }
     }
 
-    private val buffer = FloatArray(capacity)
+    private var buffer = FloatArray(capacity)
 
     /** Index of the next write position. */
     private var next = 0
 
-    /** Number of samples written so far, capped at [capacity]. */
+    /** Number of samples written so far, capped at the current capacity. */
     var size: Int = 0
+        private set
+
+    /** Current capacity; changed only through [resize]. */
+    var capacity: Int = capacity
         private set
 
     fun push(level: Float) {
         buffer[next] = level
         next = (next + 1) % capacity
         if (size < capacity) size++
+    }
+
+    /**
+     * Changes the capacity, keeping the **newest** values in oldest → newest order.
+     *
+     * Growing keeps everything already held. Shrinking keeps the newest `capacity`
+     * samples and drops the oldest. A no-op when [newCapacity] is already the
+     * capacity.
+     */
+    fun resize(newCapacity: Int) {
+        require(newCapacity > 0) { "capacity must be positive, was $newCapacity" }
+        if (newCapacity == capacity) return
+
+        val existing = values()
+        val kept = if (existing.size <= newCapacity) {
+            existing
+        } else {
+            // Drop from the front: keep the newest `newCapacity` samples.
+            existing.copyOfRange(existing.size - newCapacity, existing.size)
+        }
+
+        buffer = FloatArray(newCapacity)
+        capacity = newCapacity
+        kept.copyInto(buffer, 0)
+        size = kept.size
+        next = if (size == capacity) 0 else size
     }
 
     /** Samples oldest → newest. Length is [size] (never longer than the capacity). */

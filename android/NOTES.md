@@ -509,3 +509,85 @@ So the Kotlin was not compiled. What I did instead:
   brief did not ask for them, so I left the controller tests alone rather than expand scope.
 - The Settings step ③ label still says "3. ElevenLabs key" (`step_api_key`) even when Gemini is selected —
   renaming it needs a new string and the brief did not mention it. Flagging rather than changing.
+
+## Round 6 (brief 06 — keyboard polish)
+
+UI only. No dictation logic, STT client or Settings changes. All 104 existing tests untouched; `LevelHistoryTest`
+went from 7 to 15 tests (8 new `resize` cases). 112 total.
+
+### Changed files
+- `res/layout/keyboard.xml` — status row 40→**32dp**; mic container 96→**112dp** (was clipped); no top margin
+  above the mic; hint margin 16→4dp; keys margin 16→0; space key `fitCenter` + `paddingHorizontal="8dp"`.
+- `ime/WaveformView.kt` — full-width layout: bar count from `onSizeChanged`, block centred, empty slots drawn at
+  the 2dp minimum, history capacity follows the bar count.
+- `ime/LevelHistory.kt` — added `capacity` (public, read-only), `resize(newCapacity)` keeping the newest values.
+- `ime/LevelRingView.kt` — `LEVEL_GAIN` 0.35 → **0.15**.
+- `ime/WhisperImeService.kt` — `RECORDING_SCALE` 1.06 → **1.04**.
+- `res/drawable/ic_space_bar.xml` — 32dp square viewport, bar spanning nearly the full width.
+- `test/.../ime/LevelHistoryTest.kt` — 8 `resize` tests.
+
+### Item 1 — why 112dp and not `clipChildren=false`
+The container is a real 112dp square (96 × 1.15 = 110.4 ≤ 112), so the ring never scales past its parent and
+`clipChildren` stays the default. As the brief warns, `clipChildren=false` alone would let the ring paint over
+the hint and the status row; sizing the container avoids that entirely. The 96dp mic sits centred inside it, so
+idle still measures 96dp and the circle stays round at 1.04 and at full ring scale.
+
+### Item 2 — waveform
+`barCount = floor((width - 2*4dp + 2dp) / (3dp + 2dp))`, recomputed in `onSizeChanged`, then
+`history.resize(barCount)`. The block is centred, so spare pixels split evenly: simulated left/right gaps are
+**4.0dp at 296/336/387/411/456dp widths and exactly equal**, well inside the ±2dp bar. Because empty slots draw
+at 2dp, a flat dotted line spans the row on the first frame of recording and levels scroll in from the right.
+
+### Final dp heights of each row (content, excluding the system nav inset)
+| Row | dp |
+|---|---|
+| top padding | 8 |
+| **status row** | **32** |
+| **mic container** (96dp mic centred) | **112** |
+| hint margin | 4 |
+| hint text (12sp, 1 line) | ~16 |
+| keys margin | 0 |
+| **bottom key row** | **52** |
+| bottom padding | 8 |
+| **total** | **232** |
+
+### The 216dp target cannot be met without re-introducing item 1's bug
+Reporting this rather than quietly missing it. With the parts the brief fixes as immovable — 8 top, 32 status,
+52 keys, 8 bottom = 100dp — and the ring needing ≥110.4dp of container, plus a 4dp margin + ~16dp hint line,
+the arithmetic floor is **100 + 110.4 + 20 = 230.4dp**. Reaching 216dp needs the mic container at 100dp, which
+clips a 110.4dp ring — exactly the flat-edged circle the brief asks me to remove. So I kept the geometry correct
+and landed at **232dp** (16dp over). If ≤216dp matters more than the ring, the honest options are (a) ring gain
+0.15 → 0.0 (no ring, container 100dp, total 220dp), (b) drop the hint line entirely (container 112, total 212dp),
+or (c) overlay the hint on the mic container's slack. I did none of these because each changes a look the owner
+just approved; your call.
+
+Everything else in the budget is already at its minimum: no margins between blocks, 12sp hint at one line,
+status row per spec.
+
+### `LevelHistoryTest` resize cases — the production line each would catch
+- `resize grow keeps every existing value in order` → `LevelHistory.resize()`: `if (newCapacity == capacity) return`
+  removed is harmless, but the real catch is `kept.copyInto(buffer, 0)` — drop the copy and values() is all zeros.
+- `resize grow on a wrapped buffer keeps the newest values in order` → `resize()`: `val existing = values()`
+  (reading through the wrap-aware `values()` rather than the raw `buffer`).
+- `resize shrink keeps the newest N values oldest to newest` →
+  `existing.copyOfRange(existing.size - newCapacity, existing.size)`; change the start index to `0` and it keeps
+  the *oldest* N (`[1,2,3]` instead of `[4,5,6]`).
+- `resize shrink to one keeps only the newest value` → same line with `newCapacity = 1`.
+- `after shrinking the buffer is full so the next push evicts the oldest` → `resize()`:
+  `next = if (size == capacity) 0 else size`; force `next = size` and the ring mis-indexes after a shrink.
+- `resize to the same capacity is a no op` → `if (newCapacity == capacity) return`.
+- `resize on an empty history keeps it empty` → `resize()`: `size = kept.size` (an empty `kept` must leave size 0).
+- `resize rejects a non positive capacity` → `require(newCapacity > 0)` at the top of `resize()`.
+
+### Verification I could run
+No Gradle/kotlinc in the sandbox (`~/.gradle` is not writable), so the Kotlin is not compiled. I instead:
+- Ported `LevelHistory` (including `resize`) line for line into Java and ran **all 8 new resize cases plus the
+  grow-after-wrap case: all pass**. This caught one of my own wrong expectations in the first draft — after a
+  shrink to exactly N the buffer is *full*, so the next push evicts the oldest; I had written it as if it were
+  still filling. The Kotlin tests now encode the verified behaviour.
+- Simulated the waveform bar-count/centring maths at 5 widths: gaps equal, ~4dp each.
+- XML well-formed (11 files); every `R.id`/`@id`, `R.string`/`@string` (EN **and** TH) and `@drawable` resolves;
+  no unused imports; braces/parens balanced in all 37 `.kt`.
+- Checked the lead's `\f` → `\u000C` fix is in place: the only remaining `\f` is inside a raw-string JSON
+  literal in `MiniJsonTest`, which is the JSON escape the parser must decode, and the expected value uses
+  `\u000C`. That was a genuine miss of mine last round — `\f` is not a Kotlin escape in a normal string.

@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Keyboard (brief 04). ~240dp content height, portrait:
-    status row 40dp (waveform / spinner+text / message / empty)
-    mic 96dp circle with a level ring behind it
-    hint 12sp
-    bottom row 52dp: globe 1, space 3, backspace 1, enter 1, equal 8dp gaps
+  Keyboard (brief 06). Content height, top to bottom:
+    8   top padding
+    32  status row (waveform / spinner+text / message / empty)
+    112 mic container (96dp mic centred; the level ring reaches 96*1.15 = 110.4dp)
+    4   hint margin
+    ~16 hint text (12sp, one line)
+    0   keys margin
+    52  bottom key row: globe 1, space 3, backspace 1, enter 1, equal 8dp gaps
+    8   bottom padding
   The IME window handles the navigation-bar inset; nothing is hard-coded here.
+  The mic container is sized for the largest scale on purpose so the circle is
+  never clipped at the top/bottom/sides while held (brief 06 item 1).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -20,12 +26,12 @@
     <!-- Status row: exactly one of these is visible at a time. -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="40dp">
+        android:layout_height="32dp">
 
         <com.game.whisper.ime.WaveformView
             android:id="@+id/status_waveform"
             android:layout_width="match_parent"
-            android:layout_height="28dp"
+            android:layout_height="24dp"
             android:layout_gravity="center"
             android:visibility="gone" />
 
@@ -69,16 +75,18 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <!-- Mic: level ring behind a 96dp circle, centred. -->
+    <!--
+      Mic container: 112dp square, no top margin. It is exactly this size so the
+      level ring at its largest (96 * 1.15 = 110.4dp) stays inside and the circle
+      keeps round edges. The 96dp mic is centred inside it.
+    -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:foregroundGravity="center">
+        android:layout_height="112dp">
 
         <FrameLayout
-            android:layout_width="96dp"
-            android:layout_height="96dp"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
             android:layout_gravity="center_horizontal">
 
             <com.game.whisper.ime.LevelRingView
@@ -94,8 +102,8 @@
                 android:layout_gravity="center"
                 android:background="@drawable/bg_mic_circle"
                 android:contentDescription="@string/cd_mic"
-                android:scaleType="fitCenter"
                 android:padding="28dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_mic" />
         </FrameLayout>
     </FrameLayout>
@@ -105,7 +113,7 @@
         android:id="@+id/hint_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="4dp"
         android:gravity="center"
         android:maxLines="1"
         android:text="@string/hint_hold_to_talk"
@@ -116,7 +124,6 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:layout_marginTop="16dp"
         android:baselineAligned="false"
         android:orientation="horizontal">
 
@@ -141,7 +148,8 @@
             android:layout_marginEnd="8dp"
             android:background="@drawable/bg_key_ripple"
             android:contentDescription="@string/cd_space"
-            android:scaleType="center"
+            android:paddingHorizontal="8dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_space_bar" />
 
         <ImageButton

@@ -36,6 +36,7 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 ## Pi scorecard
 | Brief | Rounds | Good | Bad |
 |---|---|---|---|
+| 06 keyboard polish | 1; 190 s | mic round while held (chord at 10% = 59.5 vs circle 59.7 dp), waveform full width centred (18.1/18.1 dp gaps), bigger space icon, 112/112 tests; honestly reported the 216 dp target as unreachable with its arithmetic | height 232 dp vs 216 target — target was the lead's arithmetic error (rows sum to 232), not Pi's |
 | 05 Gemini STT | 1; 320 s | provider switch, per-provider key/model, request mirrors Mac, billing→Quota, provider name in messages; 104/104 tests; 3/3 lead mutants killed | test used `\f` (not a Kotlin escape) → unit-test compile failed; lead fixed (`\u000C`) |
 | 04 UI | 1; 200 s | layout met every measured target (52 dp keys, equal gaps, 96 dp centred mic), light/dark tokens, icons, waveform, settings cards | mic icon too small; settings scrolled under status bar (`clipToPadding=false`) |
 | 01 skeleton | 3 (01 + fix 02 + fix 03); 400+160+100 s | 43 files/3.3k lines in 400 s, $0.03; build files right; all code compiles first try; good NOTES/QUESTIONS; 2 of 3 named mutations bite | 12/15 controller tests wrong (clock never advanced) though it said it checked them; quota check on 2xx (lead's ambiguous spec); Save key can crash; round 2 tests still wrong (coroutines-test virtual time) until given the exact cause+recipe. Pattern: prod code accurate, tests it cannot run are its weak spot |

@@ -9,7 +9,7 @@ import com.game.whisper.R
 
 /**
  * The soft `primary`-at-25% disc drawn behind the mic button (brief 04). Its
- * scale follows the recording level: `1.0 + 0.35 * level`, animated over ~80 ms
+ * scale follows the recording level: `1.0 + 0.15 * level`, animated over ~80 ms
  * so the value meter does not flicker.
  *
  * The disc itself is the `bg_mic_ring` shape (oval, 25% primary); this view only
@@ -62,7 +62,7 @@ class LevelRingView @JvmOverloads constructor(
     }
 
     private companion object {
-        const val LEVEL_GAIN = 0.35f
+        const val LEVEL_GAIN = 0.15f
         const val SCALE_MS = 80L
     }
 }

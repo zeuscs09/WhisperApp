@@ -494,7 +494,7 @@ class WhisperImeService : InputMethodService() {
     }
 
     private companion object {
-        const val RECORDING_SCALE = 1.06f
+        const val RECORDING_SCALE = 1.04f
         const val BUSY_ALPHA = 0.5f
         const val REPEAT_DELAY_MS = 400L
         const val REPEAT_INTERVAL_MS = 60L
