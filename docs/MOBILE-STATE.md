@@ -12,6 +12,12 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 - [x] Round 3 (brief 03, tests only): **58/58 pass**; 8/8 lead mutants killed (min 300 ms, wrong-field guard, 4 s message, Inserting state, 120 s auto-stop, clean-up fallback, quota-on-2xx, leading space); acheck: all main code compiles vs android-35
 - [ ] Report to owner (Thai): Pi good/bad, rounds
 
+## 2026-11-30 00:10 first device run (owner approved building tonight)
+- Gradle 8.12 wrapper generated; `./gradlew testDebugUnitTest assembleDebug` BUILD SUCCESSFUL in 15 s (all deps cached, disk unchanged 15 GiB); 58/58 tests.
+- Installed on owner's Galaxy S25 Ultra (SM-S938B, Android 17 / API 37). Mic granted, key saved on phone, IME enabled via `adb shell ime enable/set`.
+- **Owner: dictation works in LINE (Thai + English mixed, inserted into the field).**
+- Seen, to fix in next brief: GLOBE key label wraps ("GLO/BE") — key too narrow, use an icon; SettingsActivity content goes under the top bar (edge-to-edge on targetSdk 35+, needs window insets).
+
 ## No-Gradle checks (scratchpad, rerun anytime)
 - `kcheck.sh`: kotlinc 2.0.21 from ~/.gradle + JUnit on core/stt/WavEncoder + tests
 - `acheck.sh`: aapt2 link + compile all main Kotlin against android-35
