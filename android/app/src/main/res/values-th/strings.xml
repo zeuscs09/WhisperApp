@@ -22,6 +22,7 @@
     <string name="status_rate_limited">%1$s: เรียกถี่เกินไป</string>
     <string name="status_http_error">%1$s: ผิดพลาด %2$d</string>
     <string name="status_network">ไม่มีอินเทอร์เน็ต</string>
+    <string name="status_timeout">%1$s: ตอบช้าเกินไป ลองอีกครั้ง</string>
     <string name="status_bad_response">%1$s: คำตอบผิดรูปแบบ</string>
 
     <!-- Status line: other states (spec 2.5) -->

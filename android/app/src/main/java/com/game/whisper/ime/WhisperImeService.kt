@@ -431,6 +431,7 @@ class WhisperImeService : InputMethodService() {
         UiMessage.RATE_LIMITED -> getString(R.string.status_rate_limited, provider)
         UiMessage.HTTP_ERROR -> getString(R.string.status_http_error, provider, state.httpCode ?: 0)
         UiMessage.NETWORK -> getString(R.string.status_network)
+        UiMessage.TIMEOUT -> getString(R.string.status_timeout, provider)
         UiMessage.BAD_RESPONSE -> getString(R.string.status_bad_response, provider)
         UiMessage.NO_MIC_PERMISSION -> getString(R.string.status_no_mic_permission)
         UiMessage.MIC_BUSY -> getString(R.string.status_mic_busy)

@@ -242,6 +242,15 @@ class ElevenLabsSttClientTest {
     }
 
     @Test
+    fun `socket timeout maps to timeout, not network`() = runTest {
+        val transport = FakeTransport(throwIo = java.net.SocketTimeoutException("Read timed out"))
+        assertEquals(
+            SttResult.Failure(SttFailure.Timeout),
+            client(transport).transcribe(wav, Language.AUTO)
+        )
+    }
+
+    @Test
     fun `io exception maps to network`() = runTest {
         val transport = FakeTransport(throwIo = IOException("no route"))
         assertEquals(

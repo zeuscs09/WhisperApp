@@ -14,6 +14,7 @@ enum class UiMessage {
     RATE_LIMITED,
     HTTP_ERROR,
     NETWORK,
+    TIMEOUT,
     BAD_RESPONSE,
     NO_MIC_PERMISSION,
     MIC_BUSY,

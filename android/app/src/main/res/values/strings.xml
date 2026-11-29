@@ -22,6 +22,7 @@
     <string name="status_rate_limited">%1$s: too many requests</string>
     <string name="status_http_error">%1$s: error %2$d</string>
     <string name="status_network">No internet connection</string>
+    <string name="status_timeout">%1$s: took too long, try again</string>
     <string name="status_bad_response">%1$s: unexpected response</string>
 
     <!-- Status line: other states (spec 2.5) -->

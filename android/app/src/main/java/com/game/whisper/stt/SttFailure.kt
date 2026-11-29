@@ -21,7 +21,10 @@ sealed class SttFailure {
     /** Any other non-2xx status. */
     data class Http(val code: Int) : SttFailure()
 
-    /** IOException, timeout, or no connectivity. */
+    /** Read or connect timeout: the service took too long (brief 08). */
+    data object Timeout : SttFailure()
+
+    /** Any other IOException, i.e. no connectivity. */
     data object Network : SttFailure()
 
     /** 2xx but the JSON could not be parsed / had no usable text field. */

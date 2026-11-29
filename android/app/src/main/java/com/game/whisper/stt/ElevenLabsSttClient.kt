@@ -2,6 +2,7 @@ package com.game.whisper.stt
 
 import com.game.whisper.core.Language
 import java.io.IOException
+import java.net.SocketTimeoutException
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -42,6 +43,10 @@ class ElevenLabsSttClient(
             )
         } catch (e: CancellationException) {
             throw e
+        } catch (e: SocketTimeoutException) {
+            // Brief 08: a timeout is not "no internet". Connect timeouts land here
+            // too, and "took too long" is true for both.
+            return SttResult.Failure(SttFailure.Timeout)
         } catch (e: IOException) {
             return SttResult.Failure(SttFailure.Network)
         }

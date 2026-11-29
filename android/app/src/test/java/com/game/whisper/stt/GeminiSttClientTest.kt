@@ -277,6 +277,15 @@ class GeminiSttClientTest {
     }
 
     @Test
+    fun `socket timeout maps to timeout, not network`() = runTest {
+        assertEquals(
+            SttResult.Failure(SttFailure.Timeout),
+            client(FakeTransport(throwIo = java.net.SocketTimeoutException("Read timed out")))
+                .transcribe(wav, Language.AUTO)
+        )
+    }
+
+    @Test
     fun `unparseable 2xx body maps to bad response`() = runTest {
         assertEquals(
             SttResult.Failure(SttFailure.BadResponse),

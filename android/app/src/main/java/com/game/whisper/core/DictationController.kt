@@ -242,6 +242,7 @@ class DictationController(
             SttFailure.Quota -> showMessage(UiMessage.QUOTA, providerName = provider)
             SttFailure.RateLimited -> showMessage(UiMessage.RATE_LIMITED, providerName = provider)
             SttFailure.Network -> showMessage(UiMessage.NETWORK)
+            SttFailure.Timeout -> showMessage(UiMessage.TIMEOUT, providerName = provider)
             SttFailure.BadResponse -> showMessage(UiMessage.BAD_RESPONSE, providerName = provider)
             is SttFailure.Http -> showMessage(
                 UiMessage.HTTP_ERROR,

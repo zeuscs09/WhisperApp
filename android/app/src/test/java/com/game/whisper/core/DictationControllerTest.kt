@@ -314,6 +314,33 @@ class DictationControllerTest {
     }
 
     @Test
+    fun `stt timeout names the provider and clears after four seconds`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val stt = FakeStt(SttResult.Failure(SttFailure.Timeout))
+        val subject = controller(FakeRecorder(), stt, null, FakeSink(), clock, this, dispatcher)
+
+        dictate(subject, clock)
+        runCurrent()
+
+        val shown = subject.state.value
+        assertTrue("expected a message, got $shown", shown is DictationState.Message)
+        val message = shown as DictationState.Message
+        assertEquals(UiMessage.TIMEOUT, message.message)
+        // Brief 08: the status line names the provider, and it must not be the
+        // "No internet" wording.
+        assertEquals(SttProvider.DEFAULT.displayName, message.providerName)
+
+        advanceTimeBy(3_999L)
+        runCurrent()
+        assertFalse(subject.state.value is DictationState.Idle)
+
+        advanceTimeBy(2L)
+        runCurrent()
+        assertEquals(DictationState.Idle, subject.state.value)
+    }
+
+    @Test
     fun `http failure carries the status code`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val clock = FakeClock(0L)

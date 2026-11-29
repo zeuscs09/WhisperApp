@@ -42,6 +42,11 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 - Owner is on ElevenLabs Creator.
 - Pending owner decisions: iPhone model for testing; paid Apple Developer account?
 
+## iOS (branch mobile/ios, from mobile/android)
+- Owner decision 30 Nov: use it ourselves first, no paid Apple Developer account. Simulator only (iPhone 17, iOS 27); XcodeGen installed via brew (project generated from ios/project.yml, ios/Whisper.xcodeproj is git-ignored).
+- Skeleton builds + runs. `cd ios/WhisperCore && swift test` = 59 tests green (Mac, no simulator). Pi cannot run swift test (sandbox-exec forbidden).
+- Next: brief 10 (SwiftUI app, AVAudioEngine recorder, Keychain, settings), brief 11 (App Intent/Shortcut).
+
 ## No-Gradle checks (scratchpad, rerun anytime)
 - `kcheck.sh`: kotlinc 2.0.21 from ~/.gradle + JUnit on core/stt/WavEncoder + tests
 - `acheck.sh`: aapt2 link + compile all main Kotlin against android-35
@@ -55,6 +60,8 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 ## Pi scorecard
 | Brief | Rounds | Good | Bad |
 |---|---|---|---|
+| 08 Android timeout msg | 1; with 09 | `Timeout` failure + provider-named message in EN/TH; 115/115 tests | — |
+| 09 iOS WhisperCore | 1; 3200 s for 08+09 (machine under post-restart load) | 59 Swift tests, 5/5 stable runs, 6/6 lead mutants killed, no wall-clock sleeps; sandbox blocks `swift test` (sandbox-exec) so Pi ran nothing, yet tests passed first time; wrote TESTING.md + a 146-line NOTES with the traps it found | 3 harmless lock() warnings in tests (Swift 6 mode would error) |
 | 07 settings gear + scribe_v2 | 1; 160 s | gear top-right, 48 dp target aligned with enter key, disabled while busy; default scribe_v2 (saved values untouched); 112/112 tests | — |
 | 06 keyboard polish | 1; 190 s | mic round while held (chord at 10% = 59.5 vs circle 59.7 dp), waveform full width centred (18.1/18.1 dp gaps), bigger space icon, 112/112 tests; honestly reported the 216 dp target as unreachable with its arithmetic | height 232 dp vs 216 target — target was the lead's arithmetic error (rows sum to 232), not Pi's |
 | 05 Gemini STT | 1; 320 s | provider switch, per-provider key/model, request mirrors Mac, billing→Quota, provider name in messages; 104/104 tests; 3/3 lead mutants killed | test used `\f` (not a Kotlin escape) → unit-test compile failed; lead fixed (`\u000C`) |
