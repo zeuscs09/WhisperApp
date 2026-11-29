@@ -191,3 +191,95 @@ makes a bug fail the assertion rather than hang the test.
 ### Still not verified by me
 No Gradle, kotlinc or JUnit in this sandbox — everything above is read-and-trace only. The lead's compile run
 is the real gate.
+
+## Round 3 (brief 03 — DictationControllerTest only)
+
+Round 2 verdict: the 3 production fixes are correct; 6 controller tests still failed because of how the tests
+drive virtual time. Both causes the lead gave were right, and both were my bugs:
+
+1. **`advanceUntilIdle()` fires the status-line clear timer.** `showMessage()` → `scheduleMessageClear()` →
+   `scope.launch { delay(4_000 or 1_500); Idle }`. `advanceUntilIdle()` skips virtual time through `delay()`,
+   so it ran that timer too and left `Idle` behind — the `Message` I wanted to assert was already gone.
+   Fixed by using `runCurrent()` (no time skip) to reach the message, then `advanceTimeBy(N)` + `runCurrent()`
+   to move the timer deliberately.
+2. **`runCurrent()` runs the whole job, not one step.** `ioDispatcher` is the same
+   `StandardTestDispatcher(testScheduler)` and `FakeStt.transcribe` never suspends, so
+   `Transcribing → Inserting → Idle` all happen inside one `runCurrent()`. Any `while (state.value !is
+   Transcribing)` poll could never see it. Fixed by recording states with an unconfined collector
+   (`backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { state.collect { … } }`), which receives
+   every assignment as it happens, and asserting on the collapsed sequence.
+
+Also dropped the last `advanceUntilIdle()` (it was only in the happy path, where no timer exists — but the rule
+is now uniform: no `advanceUntilIdle()` in this file). Where drain depth could matter I use a bounded
+`runCurrent()` loop (`guard < 10`) so the test asserts production order rather than scheduler semantics.
+
+### Per-test trace (the 6 that failed in round 2)
+
+**1. `happy path visits recording then transcribing then inserting then idle`**
+- `recordStates` subscribes unconfined → `seen = [Idle]` (StateFlow replays current). `onMicDown()`: `start()`
+  true, `recordingStartedAtMs = 0`, `_state.value = Recording(0f)` → recorded immediately; `levelJob` is only
+  *queued* by `StandardTestDispatcher`, so no level emissions yet. Assert `["Idle","Recording"]` — holds.
+- `clock += 1000` then `onMicUp()`: still `Recording`, so `finishRecording(true)` runs; cancels `levelJob`,
+  `recorder.stop()` returns samples, `1000 - 0 >= 300` so `startWork()`; `workJob` is queued, state unchanged.
+- Bounded `runCurrent()` loop: `workJob` sets `Transcribing` (recorded) → `WavEncoder.encode` → `withContext`
+  dispatches → `transcribe()` → `polish` returns raw (cleanup null) → `deliver` → `insert`: sets `Inserting`
+  (recorded; `sink.stateProvider` reads `Inserting`), calls `sink.insert` (`["สวัสดี"]`), sets `Idle` (recorded).
+  `seen.sequence()` = `Idle, Recording, Transcribing, Inserting, Idle` — holds. No timer was scheduled on this
+  path, so nothing can clear it behind the assertion.
+
+**2. `inserting state is published before the text goes into the sink`**
+- `dictate()` leaves state `Recording`, `workJob` queued.
+- Bounded `runCurrent()` until `sink.inserted` is non-empty: `workJob` publishes `Inserting`, then calls
+  `sink.insert`, which records `sink.stateAtInsert = stateProvider()` = `subject.state.value`.
+- Assert `stateAtInsert == Inserting` — holds because `insert()` sets `_state.value = Inserting`
+  *before* `textSink.insert(...)`; if those two lines were swapped this test fails.
+
+**3. `stt failure shows an error then returns to idle after four seconds`**
+- `dictate()` then `runCurrent()`: `workJob` publishes `Transcribing`, `transcribe()` returns
+  `Failure(Network)`, `showFailure` → `showMessage(NETWORK)` sets `Message(NETWORK)` and launches the
+  `delay(4_000)` clear job. `runCurrent()` does not advance time, so the timer has not fired.
+- Assert state is `Message` with `UiMessage.NETWORK` — holds (this is what `advanceUntilIdle()` was destroying).
+- `advanceTimeBy(3_999)` + `runCurrent()`: timer needs 4_000, still pending → `assertFalse(Idle)` holds.
+  `advanceTimeBy(2)` + `runCurrent()`: 4_001 ≥ 4_000 → sets `Idle` — holds.
+
+**4. `http failure carries the status code`**
+- `dictate()` + `runCurrent()`: `showFailure(Http(503))` sets `Message(HTTP_ERROR, httpCode = 503)` then
+  `.also { scheduleMessageClear(false) }` schedules the 4 s timer. Assert `HTTP_ERROR` and `503` — holds.
+- `advanceTimeBy(4_001)` + `runCurrent()`: timer fires → `Idle` — holds.
+
+**5. `empty transcript shows no speech then idle after one and a half seconds`**
+- `dictate()` + `runCurrent()`: `SttResult.Empty` → `showMessage(NO_SPEECH, shortMessage = true)` sets
+  `Message(NO_SPEECH)` and schedules `delay(1_500)`. Assert `NO_SPEECH` — holds.
+- `advanceTimeBy(1_400)` + `runCurrent()`: 1_400 < 1_500, still up → `assertFalse(Idle)` holds. This line pins
+  the 1.5 s duration: if production used 4 s here it would still pass at 1.4 s, but `advanceTimeBy(101)` then
+  reaching `Idle` pins the upper bound to 1.5 s.
+- `advanceTimeBy(101)` (total 1_501) + `runCurrent()` → `Idle` — holds.
+
+**6. `mic unavailable shows mic busy and never records`**
+- `onMicDown()`: state is `Idle` so no early return; `recorder.start()` returns `false` (its `available` field is
+  false, and `started` is set to `false`) → `showMessage(MIC_BUSY)` sets `Message(MIC_BUSY)` and schedules the
+  4 s timer; `return`. No `Recording`, no `levelJob`, no `workJob`.
+- `runCurrent()`: no time advance, so the timer is still pending. Assert state is `Message` with
+  `UiMessage.MIC_BUSY` and `recorder.started == false` — holds. (The old ClassCastException came from
+  `advanceUntilIdle()` leaving `Idle`, which is not a `Message`.)
+- `advanceTimeBy(4_001)` + `runCurrent()` → `Idle` — holds.
+
+### Production line each of the 6 would catch
+- happy path → `DictationController.insert()`: `_state.value = DictationState.Inserting`. Remove it and the
+  sequence assertion sees `Idle, Recording, Transcribing, Idle`.
+- inserting-before-sink → same method, the ordering of `_state.value = DictationState.Inserting` before
+  `textSink.insert(...)`. Swap them and `sink.stateAtInsert` becomes `Inserting`→`Idle` mismatch.
+- stt failure → `DictationController.showMessage()`: `showMessage(UiMessage.NETWORK)` in `showFailure`.
+  Delete the `SttFailure.Network ->` branch and the test fails on "expected a message".
+- http failure → `DictationController.showFailure()`:
+  `is SttFailure.Http -> _state.value = DictationState.Message(UiMessage.HTTP_ERROR, httpCode = failure.code)`.
+  Drop `httpCode = failure.code` and `assertEquals(503, …)` fails.
+- empty transcript → `DictationController.startWork()`:
+  `showMessage(UiMessage.NO_SPEECH, shortMessage = true)` in the `SttResult.Empty ->` branch. Change
+  `shortMessage = true` to `false` and the `advanceTimeBy(101)` → `Idle` step fails (4 s timer still pending).
+- mic unavailable → `DictationController.onMicDown()`: `if (!recorder.start()) { showMessage(UiMessage.MIC_BUSY); return }`.
+  Change `MIC_BUSY` to `NETWORK` and the `UiMessage.MIC_BUSY` assertion fails.
+
+### Still unverified by me
+No kotlinc/JUnit here. The traces above are read against `DictationController.kt` line by line; the lead's run
+is the gate.
