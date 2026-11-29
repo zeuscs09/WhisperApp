@@ -1,0 +1,856 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ key": {
+      "comment": "Settings: API key section header, prefixed with the provider name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ key"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ key"
+          }
+        }
+      }
+    }, 
+    "%@: billing or quota problem": {
+      "comment": "Status line: Gemini billing / quota wording",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: billing or quota problem"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: ติดปัญหา billing หรือโควตา"
+          }
+        }
+      }
+    }, 
+    "%@: error %lld": {
+      "comment": "Status line: unexpected HTTP status; the number is the status code",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: error %2$lld"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: ผิดพลาด %2$lld"
+          }
+        }
+      }
+    }, 
+    "%@: key rejected": {
+      "comment": "Status line: the provider refused the API key",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: key rejected"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: key ไม่ถูกต้อง"
+          }
+        }
+      }
+    }, 
+    "%@: no API key saved": {
+      "comment": "Status line: no API key saved for this provider",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your %1$@ key in Settings"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใส่ %1$@ key ในหน้าตั้งค่า"
+          }
+        }
+      }
+    }, 
+    "%@: out of credits": {
+      "comment": "Status line: the provider is out of credits",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: out of credits"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: เครดิตหมด"
+          }
+        }
+      }
+    }, 
+    "%@: too many requests": {
+      "comment": "Status line: rate limited",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: too many requests"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: เรียกถี่เกินไป"
+          }
+        }
+      }
+    }, 
+    "%@: took too long, try again": {
+      "comment": "Status line: the provider timed out",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: took too long, try again"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: ตอบช้าเกินไป ลองอีกครั้ง"
+          }
+        }
+      }
+    }, 
+    "%@: unexpected response": {
+      "comment": "Status line: the provider answered with something unreadable",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: unexpected response"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: คำตอบผิดรูปแบบ"
+          }
+        }
+      }
+    }, 
+    "API key": {
+      "comment": "Settings: API key field placeholder",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API key"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API key"
+          }
+        }
+      }
+    }, 
+    "About": {
+      "comment": "Settings: about section header",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เกี่ยวกับ"
+          }
+        }
+      }
+    }, 
+    "Allow microphone": {
+      "comment": "Settings: ask for microphone permission",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow microphone"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุญาตไมโครโฟน"
+          }
+        }
+      }
+    }, 
+    "Allow microphone access in Settings": {
+      "comment": "Status line: microphone permission is denied",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow microphone access in Settings"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุญาตไมค์ในหน้าตั้งค่า"
+          }
+        }
+      }
+    }, 
+    "Allowed": {
+      "comment": "Settings: microphone permission granted",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allowed"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุญาตแล้ว"
+          }
+        }
+      }
+    }, 
+    "Auto (Thai + English)": {
+      "comment": "Language setting: detect the language of each take",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto (Thai + English)"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อัตโนมัติ (ไทย + อังกฤษ)"
+          }
+        }
+      }
+    }, 
+    "Clear": {
+      "comment": "Result card button: discard the result",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลบ"
+          }
+        }
+      }
+    }, 
+    "Copied ✓": {
+      "comment": "Result card button after copying",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied ✓"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คัดลอกแล้ว ✓"
+          }
+        }
+      }
+    }, 
+    "Copy": {
+      "comment": "Result card button: copy the text again",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คัดลอก"
+          }
+        }
+      }
+    }, 
+    "Could not save the key": {
+      "comment": "Settings: the Keychain refused the key",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the key"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึก key ไม่สำเร็จ"
+          }
+        }
+      }
+    }, 
+    "Done": {
+      "comment": "Settings screen: close the sheet",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เสร็จ"
+          }
+        }
+      }
+    }, 
+    "ElevenLabs": {
+      "comment": "Speech-to-text provider name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElevenLabs"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElevenLabs"
+          }
+        }
+      }
+    }, 
+    "English": {
+      "comment": "Language setting: English only",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
+          }
+        }
+      }
+    }, 
+    "Gemini": {
+      "comment": "Speech-to-text provider name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini"
+          }
+        }
+      }
+    }, 
+    "Language": {
+      "comment": "Settings: language label and section header",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาษา"
+          }
+        }
+      }
+    }, 
+    "Leave empty to use the default.": {
+      "comment": "Settings: model id footer",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave empty to use the default."
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เว้นว่างเพื่อใช้ค่าเริ่มต้น"
+          }
+        }
+      }
+    }, 
+    "Microphone": {
+      "comment": "Settings: microphone permission label and section header",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไมโครโฟน"
+          }
+        }
+      }
+    }, 
+    "Microphone is busy": {
+      "comment": "Status line: another app is using the microphone",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone is busy"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไมค์ถูกใช้งานอยู่"
+          }
+        }
+      }
+    }, 
+    "Model": {
+      "comment": "Settings: model id section header",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โมเดล"
+          }
+        }
+      }
+    }, 
+    "No internet connection": {
+      "comment": "Status line: the request never reached the provider",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No internet connection"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีอินเทอร์เน็ต"
+          }
+        }
+      }
+    }, 
+    "No key saved": {
+      "comment": "Settings: no API key stored for this provider",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No key saved"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่มี key"
+          }
+        }
+      }
+    }, 
+    "No speech heard": {
+      "comment": "Status line: the transcript came back empty",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No speech heard"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ได้ยินเสียงพูด"
+          }
+        }
+      }
+    }, 
+    "Not allowed": {
+      "comment": "Settings: microphone permission missing",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not allowed"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่อนุญาต"
+          }
+        }
+      }
+    }, 
+    "Open Settings": {
+      "comment": "Banner button: opens the system settings for this app",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดการตั้งค่า"
+          }
+        }
+      }
+    }, 
+    "Opens Settings": {
+      "comment": "Accessibility hint: the message opens Settings",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Settings"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดหน้าตั้งค่า"
+          }
+        }
+      }
+    }, 
+    "Provider": {
+      "comment": "Settings: speech-to-text provider label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผู้ให้บริการ"
+          }
+        }
+      }
+    }, 
+    "Recording level": {
+      "comment": "Accessibility label for the live microphone waveform",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording level"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ระดับเสียงที่บันทึก"
+          }
+        }
+      }
+    }, 
+    "Result copied": {
+      "comment": "Status line: the transcript is on the clipboard",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result copied"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คัดลอกผลลัพธ์แล้ว"
+          }
+        }
+      }
+    }, 
+    "Save": {
+      "comment": "Settings: save the API key",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึก"
+          }
+        }
+      }
+    }, 
+    "Saved ✓": {
+      "comment": "Settings: an API key is stored for this provider",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved ✓"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึกแล้ว ✓"
+          }
+        }
+      }
+    }, 
+    "Settings": {
+      "comment": "Settings screen title and gear accessibility label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งค่า"
+          }
+        }
+      }
+    }, 
+    "Speech-to-text": {
+      "comment": "Settings: provider section header",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech-to-text"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผู้ให้บริการถอดเสียง"
+          }
+        }
+      }
+    }, 
+    "Start recording": {
+      "comment": "Accessibility label for the mic button when idle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start recording"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่มอัดเสียง"
+          }
+        }
+      }
+    }, 
+    "Stop recording": {
+      "comment": "Accessibility label for the mic button while recording",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop recording"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หยุดอัดเสียง"
+          }
+        }
+      }
+    }, 
+    "Stored in the Keychain on this device. The key is never shown again.": {
+      "comment": "Settings: API key footer",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stored in the Keychain on this device. The key is never shown again."
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เก็บใน Keychain ของเครื่องนี้ และจะไม่แสดง key อีก"
+          }
+        }
+      }
+    }, 
+    "Tap to stop": {
+      "comment": "Hint under the mic while recording",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to stop"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แตะเพื่อหยุด"
+          }
+        }
+      }
+    }, 
+    "Tap to talk": {
+      "comment": "Hint under the mic",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to talk"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แตะเพื่อพูด"
+          }
+        }
+      }
+    }, 
+    "Transcribing…": {
+      "comment": "Status line: a take is being transcribed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribing…"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังถอดความ…"
+          }
+        }
+      }
+    }, 
+    "Version": {
+      "comment": "Settings: app version label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เวอร์ชัน"
+          }
+        }
+      }
+    }, 
+    "Whisper needs the microphone to hear you.": {
+      "comment": "Banner: microphone permission was refused",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper needs the microphone to hear you."
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper ต้องใช้ไมโครโฟนเพื่อฟังคุณ"
+          }
+        }
+      }
+    }, 
+    "ไทย": {
+      "comment": "Language setting: Thai only",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไทย"
+          }
+        }, 
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไทย"
+          }
+        }
+      }
+    }
+  }, 
+  "version": "1.0"
+}

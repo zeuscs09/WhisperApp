@@ -45,7 +45,8 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 ## iOS (branch mobile/ios, from mobile/android)
 - Owner decision 30 Nov: use it ourselves first, no paid Apple Developer account. Simulator only (iPhone 17, iOS 27); XcodeGen installed via brew (project generated from ios/project.yml, ios/Whisper.xcodeproj is git-ignored).
 - Skeleton builds + runs. `cd ios/WhisperCore && swift test` = 59 tests green (Mac, no simulator). Pi cannot run swift test (sandbox-exec forbidden).
-- Next: brief 10 (SwiftUI app, AVAudioEngine recorder, Keychain, settings), brief 11 (App Intent/Shortcut).
+- Brief 10 done: app builds and runs on iPhone 17 simulator; automated dictation (`-fake-recorder th.wav -autorun 2`, env `SIMCTL_CHILD_WHISPER_DEV_KEYS_DIR=~/.whisperapp`) gives Recording → Transcribing → Thai text in the result card. Not yet checked on screen: Settings sheet, dark mode, error banners, mic-denied banner. NB /tmp is wiped by a reboot: recreate th.wav (say -v Kanya → afconvert → python wave canonical 44-byte header).
+- Next: brief 11 (App Intent / Shortcut) and a visual pass; real iPhone later with a free Apple ID.
 
 ## No-Gradle checks (scratchpad, rerun anytime)
 - `kcheck.sh`: kotlinc 2.0.21 from ~/.gradle + JUnit on core/stt/WavEncoder + tests
@@ -60,6 +61,7 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 ## Pi scorecard
 | Brief | Rounds | Good | Bad |
 |---|---|---|---|
+| 10 iOS app | 1; 850 s | whole app in one go (recorder, Keychain, settings, UI, xcstrings EN/TH, DEBUG hooks); once compiled it ran end-to-end on the simulator: Thai clip → ElevenLabs → text in the result card | 3 compile errors (main-actor static call from a nonisolated default arg; `SecureField` prompt must be a String; `self` captured before init) and a logic bug in its own DEBUG key hook (file name built from the Keychain account); all lead-fixed in 4 one-line edits. Cannot build, so expected |
 | 08 Android timeout msg | 1; with 09 | `Timeout` failure + provider-named message in EN/TH; 115/115 tests | — |
 | 09 iOS WhisperCore | 1; 3200 s for 08+09 (machine under post-restart load) | 59 Swift tests, 5/5 stable runs, 6/6 lead mutants killed, no wall-clock sleeps; sandbox blocks `swift test` (sandbox-exec) so Pi ran nothing, yet tests passed first time; wrote TESTING.md + a 146-line NOTES with the traps it found | 3 harmless lock() warnings in tests (Swift 6 mode would error) |
 | 07 settings gear + scribe_v2 | 1; 160 s | gear top-right, 48 dp target aligned with enter key, disabled while busy; default scribe_v2 (saved values untouched); 112/112 tests | — |
