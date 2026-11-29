@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Whisper</string>
+    <string name="subtype_label">Whisper พิมพ์ด้วยเสียง</string>
+
+    <!-- Keyboard keys -->
+    <string name="key_mic">MIC</string>
+    <string name="key_space">เว้น</string>
+    <string name="key_backspace">ลบ</string>
+    <string name="key_enter">ENTER</string>
+    <string name="key_globe">เปลี่ยนคีย์บอร์ด</string>
+
+    <!-- Status line: STT failures (spec 2.4) -->
+    <string name="status_missing_key">ใส่ ElevenLabs key ในหน้าตั้งค่า</string>
+    <string name="status_key_rejected">ElevenLabs: key ไม่ถูกต้อง</string>
+    <string name="status_quota">ElevenLabs: เครดิตหมด</string>
+    <string name="status_rate_limited">ElevenLabs: เรียกถี่เกินไป</string>
+    <string name="status_http_error">ElevenLabs: ผิดพลาด %1$d</string>
+    <string name="status_network">ไม่มีอินเทอร์เน็ต</string>
+    <string name="status_bad_response">ElevenLabs: คำตอบผิดรูปแบบ</string>
+
+    <!-- Status line: other states (spec 2.5) -->
+    <string name="status_no_mic_permission">อนุญาตไมค์ในหน้าตั้งค่า Whisper</string>
+    <string name="status_mic_busy">ไมค์ถูกใช้งานอยู่</string>
+    <string name="status_no_speech">ไม่ได้ยินเสียงพูด</string>
+    <string name="status_tap_to_paste">แตะเพื่อวาง</string>
+    <string name="status_listening">กำลังฟัง…</string>
+    <string name="status_transcribing">กำลังถอดความ…</string>
+    <string name="status_cleaning">กำลังเกลาข้อความ…</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Whisper</string>
+    <string name="settings_subtitle">กด MIC บนคีย์บอร์ด Whisper ค้างไว้ พูด แล้วปล่อย ข้อความจะไปอยู่ในช่องที่กำลังพิมพ์</string>
+    <string name="settings_allow_mic">อนุญาตไมโครโฟน</string>
+    <string name="settings_mic_granted">อนุญาตไมโครโฟนแล้ว</string>
+    <string name="settings_enable_keyboard">เปิดใช้คีย์บอร์ด Whisper</string>
+    <string name="settings_keyboard_enabled">คีย์บอร์ด Whisper เปิดใช้งานอยู่</string>
+    <string name="settings_keyboard_disabled">ยังไม่ได้เปิดใช้คีย์บอร์ด Whisper</string>
+    <string name="settings_choose_keyboard">เลือกคีย์บอร์ด</string>
+    <string name="settings_stt_section">ElevenLabs ถอดเสียงเป็นข้อความ</string>
+    <string name="settings_api_key_hint">ElevenLabs API key</string>
+    <string name="settings_api_key_saved">บันทึกแล้ว ✓</string>
+    <string name="settings_api_key_missing">ยังไม่มี key</string>
+    <string name="settings_save">บันทึก</string>
+    <string name="settings_clear">ลบ</string>
+    <string name="settings_model_label">รุ่นโมเดล (model id)</string>
+    <string name="settings_model_hint">scribe_v1</string>
+    <string name="settings_language_label">ภาษา</string>
+    <string name="settings_language_auto">อัตโนมัติ (ไทย + อังกฤษ)</string>
+    <string name="settings_language_thai">ไทย</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_cleanup_section">AI เกลาข้อความ</string>
+    <string name="settings_cleanup_toggle">เกลาข้อความด้วย AI</string>
+    <string name="settings_cleanup_coming_soon">จะมาในอัปเดตถัดไป</string>
+    <string name="settings_cleanup_endpoint_hint">Endpoint (https://api.groq.com/openai/v1/chat/completions)</string>
+    <string name="settings_cleanup_model_hint">โมเดล (llama-3.3-70b-versatile)</string>
+    <string name="settings_cleanup_key_hint">API key</string>
+</resources>

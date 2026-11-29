@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Whisper</string>
+    <string name="subtype_label">Whisper dictation</string>
+
+    <!-- Keyboard keys -->
+    <string name="key_mic">MIC</string>
+    <string name="key_space">SPACE</string>
+    <string name="key_backspace">DEL</string>
+    <string name="key_enter">ENTER</string>
+    <string name="key_globe">GLOBE</string>
+
+    <!-- Status line: STT failures (spec 2.4) -->
+    <string name="status_missing_key">Add your ElevenLabs key in Settings</string>
+    <string name="status_key_rejected">ElevenLabs: key rejected</string>
+    <string name="status_quota">ElevenLabs: out of credits</string>
+    <string name="status_rate_limited">ElevenLabs: too many requests</string>
+    <string name="status_http_error">ElevenLabs: error %1$d</string>
+    <string name="status_network">No internet connection</string>
+    <string name="status_bad_response">ElevenLabs: unexpected response</string>
+
+    <!-- Status line: other states (spec 2.5) -->
+    <string name="status_no_mic_permission">Allow microphone in Whisper settings</string>
+    <string name="status_mic_busy">Microphone is busy</string>
+    <string name="status_no_speech">No speech heard</string>
+    <string name="status_tap_to_paste">Tap to paste</string>
+    <string name="status_listening">Listening…</string>
+    <string name="status_transcribing">Transcribing…</string>
+    <string name="status_cleaning">Polishing…</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Whisper</string>
+    <string name="settings_subtitle">Hold the MIC key on the Whisper keyboard, speak, release. The text lands in the field you are typing in.</string>
+    <string name="settings_allow_mic">Allow microphone</string>
+    <string name="settings_mic_granted">Microphone allowed</string>
+    <string name="settings_enable_keyboard">Enable Whisper keyboard</string>
+    <string name="settings_keyboard_enabled">Whisper keyboard is enabled</string>
+    <string name="settings_keyboard_disabled">Whisper keyboard is not enabled yet</string>
+    <string name="settings_choose_keyboard">Choose keyboard</string>
+    <string name="settings_stt_section">ElevenLabs speech-to-text</string>
+    <string name="settings_api_key_hint">ElevenLabs API key</string>
+    <string name="settings_api_key_saved">Saved ✓</string>
+    <string name="settings_api_key_missing">No key saved</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_clear">Clear</string>
+    <string name="settings_model_label">Model id</string>
+    <string name="settings_model_hint">scribe_v1</string>
+    <string name="settings_language_label">Language</string>
+    <string name="settings_language_auto">Auto (Thai + English)</string>
+    <string name="settings_language_thai">ไทย</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_cleanup_section">AI clean-up</string>
+    <string name="settings_cleanup_toggle">Clean up text with AI</string>
+    <string name="settings_cleanup_coming_soon">Coming soon in the next update.</string>
+    <string name="settings_cleanup_endpoint_hint">Endpoint (https://api.groq.com/openai/v1/chat/completions)</string>
+    <string name="settings_cleanup_model_hint">Model (llama-3.3-70b-versatile)</string>
+    <string name="settings_cleanup_key_hint">API key</string>
+</resources>

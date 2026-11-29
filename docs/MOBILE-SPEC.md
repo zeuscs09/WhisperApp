@@ -56,7 +56,7 @@ Not in v1: Play Store release, full QWERTY keyboard, history, dictionary, accoun
 |---|---|---|
 | no key saved | `MissingKey` | "Add your ElevenLabs key in Settings" / "ใส่ ElevenLabs key ในหน้าตั้งค่า" |
 | 401 | `KeyRejected` | "ElevenLabs: key rejected" / "ElevenLabs: key ไม่ถูกต้อง" |
-| body mentions quota/credits/billing/payment (any status) | `Quota` | "ElevenLabs: out of credits" / "ElevenLabs: เครดิตหมด" |
+| non-2xx AND body mentions quota/credits/billing/payment (wins over the status rows below). Never check wording on 2xx: the transcript itself may say "credit card" | `Quota` | "ElevenLabs: out of credits" / "ElevenLabs: เครดิตหมด" |
 | 429 | `RateLimited` | "ElevenLabs: too many requests" / "ElevenLabs: เรียกถี่เกินไป" |
 | other non-2xx | `Http(code)` | "ElevenLabs: error &lt;code&gt;" / "ElevenLabs: ผิดพลาด &lt;code&gt;" |
 | IOException / timeout | `Network` | "No internet connection" / "ไม่มีอินเทอร์เน็ต" |
@@ -69,7 +69,8 @@ The key is never logged, never put in an exception message, never in the status 
 |---|---|
 | mic permission missing | "Allow microphone in Whisper settings" + tap opens `SettingsActivity` / "อนุญาตไมค์ในหน้าตั้งค่า Whisper" |
 | `AudioRecord` fails to init / mic busy (call, other app) | "Microphone is busy" / "ไมค์ถูกใช้งานอยู่" |
-| 120 s limit hit | stop and transcribe what was recorded |
+| 120 s limit hit | stop and transcribe what was recorded right away, even if the finger is still on the key (the later ACTION_UP is ignored) |
+| saving a key fails (Keystore error) | "Could not save the key" / "บันทึก key ไม่สำเร็จ"; keep the typed text in the field |
 Errors stay on the status line 4 s; "No speech heard" 1.5 s.
 
 ### 2.6 Settings screen
