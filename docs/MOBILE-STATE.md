@@ -3,6 +3,20 @@
 Branch: `mobile/android` (local only, from `ffb470d`). No push without the owner.
 Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JDK 17 (Homebrew), SDK platform 35 installed.
 
+## HANDOFF 2026-11-30 00:45 (before owner's Mac restart)
+- Branch `mobile/android`, last commit = this one. Nothing pushed. whisper-pi idle (brief 07 done).
+- Phone (S25 Ultra) has the latest debug build (brief 07: gear + scribe_v2 default); Whisper is its current IME.
+- Next brief 08 (not written yet): (1) map read timeout (SocketTimeoutException) to its own message, e.g.
+  "<provider>: took too long" instead of NETWORK "No internet connection" — seen with Gemini >60 s; (2) optional:
+  lower keyboard height 10–15 dp by letting the ring overflow into the status row (owner did not ask yet).
+- Measured tonight (Mac, one Thai clip): ElevenLabs scribe_v2 0.9–1.5 s; Gemini 3.5-flash 503 / 23.5 s / 9.9 s / >60 s timeout.
+  Owner will put a new Gemini key into the Mac app (Settings) → re-run the timing test (script idea in session: same th.wav).
+- Pending owner answers: iPhone model; paid Apple Developer account (for iOS v1 app+Shortcut, then v2 keyboard).
+- Scratch helpers live in the session scratchpad (lost on reboot is fine): kcheck.sh/acheck.sh are also saved in
+  ~/.claude/skills/check-android-kotlin-without-gradle-via-cached-kotlinc/scripts/.
+- Uncommitted in the working tree but NOT mobile work: Mac mic-device WIP (AudioRecorder.swift, AudioInputDevice.swift,
+  SettingsView.swift, AudioInputSettingsTests.swift) — leave as is.
+
 ## 2026-11-29 night (no gradle build tonight — disk 15 GiB)
 - [x] Spec `docs/MOBILE-SPEC.md`
 - [x] Brief 01 `docs/mobile/briefs/01-android-skeleton.md` → sent to whisper-pi
