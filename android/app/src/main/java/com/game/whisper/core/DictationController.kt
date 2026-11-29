@@ -80,28 +80,27 @@ class DictationController(
                     _state.value = DictationState.Recording(level.coerceIn(0f, 1f))
                 }
                 delay(LEVEL_POLL_MS)
+
+                // Spec 2.5: at the capture cap, stop and transcribe right away even
+                // though the finger is still on the key. The later ACTION_UP then
+                // finds the state no longer Recording and does nothing.
+                if (_state.value is DictationState.Recording &&
+                    recorder.elapsedMs >= recorder.maxDurationMs
+                ) {
+                    // Leave levelJob alone here: we are running inside it, and
+                    // cancelling ourselves would also cancel the transcription that
+                    // finishRecording() is about to start on `scope`.
+                    levelJob = null
+                    finishRecording(applyMinimumDuration = false)
+                    return@launch
+                }
             }
         }
     }
 
     fun onMicUp() {
         if (_state.value !is DictationState.Recording) return
-        levelJob?.cancel()
-        levelJob = null
-
-        val elapsed = clock.nowMs() - recordingStartedAtMs
-        val samples = try {
-            recorder.stop()
-        } catch (e: RuntimeException) {
-            ShortArray(0)
-        }
-
-        if (elapsed < MIN_RECORDING_MS || samples.isEmpty()) {
-            _state.value = DictationState.Idle
-            return
-        }
-
-        startWork(samples, recordingGeneration)
+        finishRecording(applyMinimumDuration = true)
     }
 
     /**
@@ -133,6 +132,32 @@ class DictationController(
     }
 
     // ---- Internals --------------------------------------------------------
+
+    /**
+     * Stops the recorder and either discards the take or starts transcription.
+     *
+     * [applyMinimumDuration] is false for the 120 s cap: that take is by definition
+     * long, and it must still be transcribed even if the clock did not move
+     * (spec 2.5 "stop and transcribe what was recorded right away").
+     */
+    private fun finishRecording(applyMinimumDuration: Boolean) {
+        levelJob?.cancel()
+        levelJob = null
+        val elapsed = clock.nowMs() - recordingStartedAtMs
+        val samples = try {
+            recorder.stop()
+        } catch (e: RuntimeException) {
+            ShortArray(0)
+        }
+
+        val tooShort = applyMinimumDuration && elapsed < MIN_RECORDING_MS
+        if (tooShort || samples.isEmpty()) {
+            _state.value = DictationState.Idle
+            return
+        }
+
+        startWork(samples, recordingGeneration)
+    }
 
     private fun startWork(samples: ShortArray, generation: Int) {
         workJob?.cancel()

@@ -41,6 +41,7 @@
     <string name="settings_api_key_hint">ElevenLabs API key</string>
     <string name="settings_api_key_saved">Saved ✓</string>
     <string name="settings_api_key_missing">No key saved</string>
+    <string name="settings_key_save_failed">Could not save the key</string>
     <string name="settings_save">Save</string>
     <string name="settings_clear">Clear</string>
     <string name="settings_model_label">Model id</string>

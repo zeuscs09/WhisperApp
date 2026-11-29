@@ -53,16 +53,17 @@ class ElevenLabsSttClient(
         val bodyText = String(response.body, Charsets.UTF_8)
         val lower = bodyText.lowercase()
 
-        // Quota wording wins over the status code (spec 2.4: any status).
-        if (lower.contains("quota") ||
-            lower.contains("credit") ||
-            lower.contains("billing") ||
-            lower.contains("payment")
-        ) {
-            return SttResult.Failure(SttFailure.Quota)
-        }
-
+        // Quota wording only ever describes a failure. It must never be checked on a
+        // 2xx response, where any word may legitimately appear in the transcript
+        // itself ("pay with my credit card") — spec 2.4.
         if (response.code !in 200..299) {
+            if (lower.contains("quota") ||
+                lower.contains("credit") ||
+                lower.contains("billing") ||
+                lower.contains("payment")
+            ) {
+                return SttResult.Failure(SttFailure.Quota)
+            }
             return when (response.code) {
                 401 -> SttResult.Failure(SttFailure.KeyRejected)
                 429 -> SttResult.Failure(SttFailure.RateLimited)

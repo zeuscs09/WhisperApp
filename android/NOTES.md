@@ -127,3 +127,67 @@ NO_MIC_PERMISSION, chosen language reaches the STT client.
 - Launcher/notification icon.
 - Any build or test run, and any device/emulator check.
 - Hotkey-free continuous mode, history, dictionary — not in v1.
+
+## Round 2 (brief 02 — fix round 1)
+
+The lead compiled with kotlinc 2.0.21 + JUnit 4.13.2: 52 tests, 12 failures, all in `DictationControllerTest`.
+That was a real miss on my side: I claimed those tests were "checked by reading" but never traced one end to
+end. They all called `onMicUp()` at the same `FakeClock` time as `onMicDown()`, so `elapsed = 0 < 300 ms` and
+the controller correctly discarded — the tests were asserting on the discard path while believing they were on
+the transcription path. Lesson applied below: every changed test is now traced against the production code.
+
+### Files changed
+- `audio/AudioRecorder.kt` — added `val maxDurationMs: Long`.
+- `audio/AndroidAudioRecorder.kt` — `override val maxDurationMs: Long get() = MAX_MS`.
+- `core/DictationController.kt` — extracted `finishRecording(applyMinimumDuration: Boolean)`; `onMicUp()`
+  delegates to it with `true`, the new level-poll cap check delegates with `false`. The cap check runs after
+  each `delay(LEVEL_POLL_MS)` tick and only while the state is still `Recording`.
+- `stt/ElevenLabsSttClient.kt` — the quota-wording check moved **inside** `if (response.code !in 200..299)`,
+  so a 200 transcript containing "credit card payment" or "billing invoice" is returned as text (spec 2.4).
+- `SettingsActivity.kt` — `secretStore.put` wrapped in `try/catch (e: Exception)`; on failure the status line
+  shows `settings_key_save_failed` and the typed key stays in the field. `clear` is untouched.
+- `res/values/strings.xml`, `res/values-th/strings.xml` — added `settings_key_save_failed`
+  (EN "Could not save the key" / TH "บันทึก key ไม่สำเร็จ"). EN/TH key sets still identical (verified).
+- `res/xml/method.xml` — dropped `android:imeSubtypeLocale` (lead's answer #1).
+- `app/src/test/.../core/DictationControllerTest.kt` — rewritten: `FakeRecorder` gains `elapsedMs` /
+  `maxDurationMs` / `stopCalls`; a `dictate(subject, clock, holdMs = 1000)` helper presses, advances the clock
+  past `MIN_RECORDING_MS`, then releases. 16 tests go through it. All 12 previously failing tests now take the
+  transcription path.
+- `app/src/test/.../stt/ElevenLabsSttClientTest.kt` — added the 2xx quota/billing-wording tests.
+
+### Notes on the cap implementation (item 3)
+`finishRecording` is called from inside `levelJob`. It would normally do `levelJob?.cancel()`, which would
+cancel the very coroutine that is about to start the transcription work. So the cap branch sets
+`levelJob = null` (after the job is functionally finished) *before* calling `finishRecording`, and then
+`return@launch`. `startWork` launches on `scope`, not on `levelJob`, so the transcription survives.
+`applyMinimumDuration = false` for the cap means the take is sent even if the wall clock did not move — the
+recorder itself is the authority on "120 s elapsed", not the injected clock.
+
+### Tests whose intermediate states are asserted by hand-stepping
+`happy path ...` and `inserting state is published ...` use `runCurrent()` in a bounded loop (guard = 50) until
+the expected state appears, instead of one `runCurrent()` per expected resume. `withContext` on the test
+dispatcher needs an unspecified number of dispatches to resume, so a fixed count would be brittle. The guard
+makes a bug fail the assertion rather than hang the test.
+
+### One production line each new or fixed test would catch
+- `DictationControllerTest.dictate()`-based tests (leading space, STT failure, Http code, Empty, clean-up ×3,
+  field change, tap to paste, language passed): `DictationController.kt` —
+  `if (elapsed < MIN_RECORDING_MS || samples.isEmpty())` inside `finishRecording`. Set `MIN_RECORDING_MS` to
+  `Long.MAX_VALUE` and all of them fail (nothing is inserted).
+- `reaching the max duration transcribes without waiting for mic up`: `DictationController.kt` —
+  `if (_state.value is DictationState.Recording && recorder.elapsedMs >= recorder.maxDurationMs)`. Delete
+  that `if` block and the test fails (`stt.calls` stays 0 because nothing stops the take).
+- `below the max duration the cap does not fire`: same line, flipped — change `>=` to `<=` and this test fails
+  (`stt.calls` becomes 1 before `onMicUp`).
+- `mic unavailable shows mic busy and never records`: `DictationController.kt` —
+  `if (!recorder.start()) { showMessage(UiMessage.MIC_BUSY); return }`. Change `MIC_BUSY` to `NETWORK` and the
+  assertion on `UiMessage.MIC_BUSY` fails (the old ClassCastException is gone; the state is checked with `is`).
+- `quota wording on a 2xx transcript is not a failure`: `ElevenLabsSttClient.kt` — the `if (response.code !in
+  200..299) {` guard around the wording check. Move the wording block back above that guard and the test fails
+  with `Failure(Quota)` instead of `Text("pay with my credit card payment")`.
+- `settings_key_save_failed` has no JVM test (it is an `Activity`); the lead checks it on device. The string
+  exists in both locales, which is what `aapt2`/lint verify.
+
+### Still not verified by me
+No Gradle, kotlinc or JUnit in this sandbox — everything above is read-and-trace only. The lead's compile run
+is the real gate.

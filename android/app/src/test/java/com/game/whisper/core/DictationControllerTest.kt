@@ -4,10 +4,12 @@ import com.game.whisper.audio.AudioRecorder
 import com.game.whisper.stt.SttClient
 import com.game.whisper.stt.SttFailure
 import com.game.whisper.stt.SttResult
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,12 +20,14 @@ class DictationControllerTest {
 
     private class FakeRecorder(
         var available: Boolean = true,
-        var samples: ShortArray = ShortArray(1600) { 100 }
+        var samples: ShortArray = ShortArray(1600) { 100 },
+        override var elapsedMs: Long = 0L,
+        override var maxDurationMs: Long = 120_000L
     ) : AudioRecorder {
         override var level: Float = 0f
-        override var elapsedMs: Long = 0L
         var started: Boolean = false
         var stopped: Boolean = false
+        var stopCalls: Int = 0
 
         override fun start(): Boolean {
             started = available
@@ -32,6 +36,7 @@ class DictationControllerTest {
 
         override fun stop(): ShortArray {
             stopped = true
+            stopCalls++
             return samples
         }
     }
@@ -73,7 +78,7 @@ class DictationControllerTest {
         cleanup: CleanupClient?,
         sink: TextSink,
         clock: Clock,
-        scope: kotlinx.coroutines.CoroutineScope,
+        scope: CoroutineScope,
         dispatcher: kotlinx.coroutines.CoroutineDispatcher,
         language: () -> Language = { Language.AUTO }
     ) = DictationController(
@@ -87,19 +92,51 @@ class DictationControllerTest {
         ioDispatcher = dispatcher
     )
 
+    /**
+     * Press, hold past the 300 ms minimum, release. Every test that expects a
+     * transcription must go through here: the production controller discards a
+     * take shorter than [DictationController.MIN_RECORDING_MS], so a fake clock
+     * that never moves would silently exercise the discard path instead.
+     */
+    private fun dictate(
+        subject: DictationController,
+        clock: FakeClock,
+        holdMs: Long = 1_000L
+    ) {
+        subject.onMicDown()
+        clock.current += holdMs
+        subject.onMicUp()
+    }
+
     @Test
-    fun `happy path moves recording to transcribing to inserting to idle`() = runTest {
+    fun `happy path visits recording then transcribing then inserting then idle`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val clock = FakeClock(0L)
-        val recorder = FakeRecorder()
         val stt = FakeStt(SttResult.Text("สวัสดี"))
         val sink = FakeSink()
-        val subject = controller(recorder, stt, null, sink, clock, this, dispatcher)
+        val subject = controller(FakeRecorder(), stt, null, sink, clock, this, dispatcher)
 
+        // Step the scheduler by hand so each intermediate state is observable.
         subject.onMicDown()
-        assertTrue(subject.state.value is DictationState.Recording)
-        clock.current = 1_000L
+        assertTrue(
+            "after mic down: ${subject.state.value}",
+            subject.state.value is DictationState.Recording
+        )
+
+        clock.current += 1_000L
         subject.onMicUp()
+
+        var guard = 0
+        while (subject.state.value !is DictationState.Transcribing && guard < 50) {
+            runCurrent()
+            guard++
+        }
+        assertEquals(
+            "after mic up: ${subject.state.value}",
+            DictationState.Transcribing,
+            subject.state.value
+        )
+
         advanceUntilIdle()
 
         assertEquals(listOf("สวัสดี"), sink.inserted)
@@ -107,13 +144,40 @@ class DictationControllerTest {
     }
 
     @Test
+    fun `inserting state is published before the text goes into the sink`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val sink = FakeSink()
+        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("x")), null, sink, clock, this, dispatcher)
+
+        dictate(subject, clock)
+
+        // Drain queued dispatches one at a time until Inserting is published, then stop
+        // right away so the state is still Inserting when we assert. Bounded so a bug
+        // fails the assertion instead of hanging.
+        var guard = 0
+        while (subject.state.value !is DictationState.Inserting &&
+            subject.state.value !is DictationState.Idle && guard < 50
+        ) {
+            runCurrent()
+            guard++
+        }
+
+        assertEquals(DictationState.Inserting, subject.state.value)
+
+        advanceUntilIdle()
+        assertEquals(listOf("x"), sink.inserted)
+        assertEquals(DictationState.Idle, subject.state.value)
+    }
+
+    @Test
     fun `leading space is added when the previous char is a letter`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val sink = FakeSink(beforeCursor = 'a')
-        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("hello")), null, sink, FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("hello")), null, sink, clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
 
         assertEquals(listOf(" hello"), sink.inserted)
@@ -122,17 +186,16 @@ class DictationControllerTest {
     @Test
     fun `no leading space at start of field or after punctuation`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val sink = FakeSink(beforeCursor = null)
-        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("hello")), null, sink, FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("hello")), null, sink, clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
         assertEquals(listOf("hello"), sink.inserted)
 
         sink.beforeCursor = ' '
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
         assertEquals(listOf("hello", "hello"), sink.inserted)
     }
@@ -145,9 +208,7 @@ class DictationControllerTest {
         val sink = FakeSink()
         val subject = controller(FakeRecorder(), stt, null, sink, clock, this, dispatcher)
 
-        subject.onMicDown()
-        clock.current = 250L
-        subject.onMicUp()
+        dictate(subject, clock, holdMs = 250L)
         advanceUntilIdle()
 
         assertEquals(0, stt.calls)
@@ -156,14 +217,26 @@ class DictationControllerTest {
     }
 
     @Test
+    fun `a hold of exactly 300 ms is transcribed`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val stt = FakeStt(SttResult.Text("hi"))
+        val subject = controller(FakeRecorder(), stt, null, FakeSink(), clock, this, dispatcher)
+
+        dictate(subject, clock, holdMs = DictationController.MIN_RECORDING_MS)
+        advanceUntilIdle()
+
+        assertEquals(1, stt.calls)
+    }
+
+    @Test
     fun `stt failure shows an error then returns to idle after four seconds`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val stt = FakeStt(SttResult.Failure(SttFailure.Network))
-        val sink = FakeSink()
-        val subject = controller(FakeRecorder(), stt, null, sink, FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), stt, null, FakeSink(), clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
 
         val shown = subject.state.value
@@ -178,11 +251,11 @@ class DictationControllerTest {
     @Test
     fun `http failure carries the status code`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val stt = FakeStt(SttResult.Failure(SttFailure.Http(503)))
-        val subject = controller(FakeRecorder(), stt, null, FakeSink(), FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), stt, null, FakeSink(), clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
 
         val state = subject.state.value as DictationState.Message
@@ -193,11 +266,11 @@ class DictationControllerTest {
     @Test
     fun `empty transcript shows no speech then idle after one and a half seconds`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val stt = FakeStt(SttResult.Empty)
-        val subject = controller(FakeRecorder(), stt, null, FakeSink(), FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), stt, null, FakeSink(), clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
 
         val state = subject.state.value as DictationState.Message
@@ -211,12 +284,12 @@ class DictationControllerTest {
     @Test
     fun `cleanup returning null falls back to the raw transcript`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val cleanup = FakeCleanup(output = null)
         val sink = FakeSink()
-        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("raw words")), cleanup, sink, FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("raw words")), cleanup, sink, clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
 
         assertEquals(1, cleanup.calls)
@@ -226,12 +299,12 @@ class DictationControllerTest {
     @Test
     fun `cleanup that throws falls back to the raw transcript`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val cleanup = FakeCleanup(throwIt = true)
         val sink = FakeSink()
-        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("raw words")), cleanup, sink, FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("raw words")), cleanup, sink, clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
 
         assertEquals(listOf("raw words"), sink.inserted)
@@ -240,12 +313,12 @@ class DictationControllerTest {
     @Test
     fun `cleanup output is used when present`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val cleanup = FakeCleanup(output = "polished words")
         val sink = FakeSink()
-        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("raw words")), cleanup, sink, FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("raw words")), cleanup, sink, clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
 
         assertEquals(listOf("polished words"), sink.inserted)
@@ -254,11 +327,11 @@ class DictationControllerTest {
     @Test
     fun `field change while transcribing keeps text as pending instead of inserting`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val sink = FakeSink()
-        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("kept text")), null, sink, FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("kept text")), null, sink, clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         subject.onFieldChanged() // field changed before the result lands
         advanceUntilIdle()
 
@@ -271,11 +344,11 @@ class DictationControllerTest {
     @Test
     fun `tap to paste inserts the pending text`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val sink = FakeSink()
-        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("kept text")), null, sink, FakeClock(), this, dispatcher)
+        val subject = controller(FakeRecorder(), FakeStt(SttResult.Text("kept text")), null, sink, clock, this, dispatcher)
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         subject.onFieldChanged()
         advanceUntilIdle()
         subject.onTapToPaste()
@@ -286,20 +359,24 @@ class DictationControllerTest {
     @Test
     fun `mic unavailable shows mic busy and never records`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val recorder = FakeRecorder(available = false)
-        val subject = controller(recorder, FakeStt(), null, FakeSink(), FakeClock(), this, dispatcher)
+        val subject = controller(recorder, FakeStt(), null, FakeSink(), clock, this, dispatcher)
 
         subject.onMicDown()
         advanceUntilIdle()
 
-        val state = subject.state.value as DictationState.Message
-        assertEquals(UiMessage.MIC_BUSY, state.message)
+        val state = subject.state.value
+        assertTrue("expected a message state, got $state", state is DictationState.Message)
+        assertEquals(UiMessage.MIC_BUSY, (state as DictationState.Message).message)
+        assertEquals(false, recorder.started)
     }
 
     @Test
     fun `mic permission missing shows the permission message`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
-        val subject = controller(FakeRecorder(), FakeStt(), null, FakeSink(), FakeClock(), this, dispatcher)
+        val clock = FakeClock(0L)
+        val subject = controller(FakeRecorder(), FakeStt(), null, FakeSink(), clock, this, dispatcher)
 
         subject.onMicPermissionMissing()
         val state = subject.state.value as DictationState.Message
@@ -309,17 +386,69 @@ class DictationControllerTest {
     @Test
     fun `selected language is passed to the stt client`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
         val stt = FakeStt(SttResult.Text("hi"))
         val subject = controller(
-            FakeRecorder(), stt, null, FakeSink(), FakeClock(), this, dispatcher,
+            FakeRecorder(), stt, null, FakeSink(), clock, this, dispatcher,
             language = { Language.THAI }
         )
 
-        subject.onMicDown()
-        subject.onMicUp()
+        dictate(subject, clock)
         advanceUntilIdle()
 
         assertEquals(Language.THAI, stt.lastLanguage)
+    }
+
+    // ---- 120 s cap (spec 2.5) -------------------------------------------
+
+    @Test
+    fun `reaching the max duration transcribes without waiting for mic up`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val recorder = FakeRecorder(samples = ShortArray(1600) { 100 }, maxDurationMs = 1_000L)
+        val stt = FakeStt(SttResult.Text("long take"))
+        val sink = FakeSink()
+        val subject = controller(recorder, stt, null, sink, clock, this, dispatcher)
+
+        subject.onMicDown()
+        assertTrue(subject.state.value is DictationState.Recording)
+
+        // The recorder reports it hit the cap; the level-poll loop must notice.
+        recorder.elapsedMs = 1_000L
+        advanceUntilIdle()
+
+        assertEquals(1, stt.calls)
+        assertEquals(listOf("long take"), sink.inserted)
+        assertEquals(1, recorder.stopCalls)
+
+        // The finger is still on the key; the real ACTION_UP must change nothing.
+        subject.onMicUp()
+        advanceUntilIdle()
+
+        assertEquals(1, stt.calls)
+        assertEquals(listOf("long take"), sink.inserted)
+        assertEquals(1, recorder.stopCalls)
+        assertEquals(DictationState.Idle, subject.state.value)
+    }
+
+    @Test
+    fun `below the max duration the cap does not fire`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val recorder = FakeRecorder(maxDurationMs = 1_000L)
+        val stt = FakeStt(SttResult.Text("hi"))
+        val subject = controller(recorder, stt, null, FakeSink(), clock, this, dispatcher)
+
+        subject.onMicDown()
+        recorder.elapsedMs = 999L
+        advanceTimeBy(500L) // several poll ticks
+
+        assertEquals(0, stt.calls)
+        assertTrue(subject.state.value is DictationState.Recording)
+
+        dictate(subject, clock, holdMs = 1_000L)
+        advanceUntilIdle()
+        assertEquals(1, stt.calls)
     }
 
     @Test

@@ -17,4 +17,10 @@ interface AudioRecorder {
 
     /** Milliseconds since [start] was called. */
     val elapsedMs: Long
+
+    /**
+     * Hard capture cap. When [elapsedMs] reaches this the controller stops and
+     * transcribes what was recorded, even if the mic key is still held (spec 2.5).
+     */
+    val maxDurationMs: Long
 }

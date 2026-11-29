@@ -111,9 +111,21 @@ class SettingsActivity : Activity() {
         findViewById<Button>(R.id.button_save_key).setOnClickListener {
             val value = apiKeyField.text.toString().trim()
             if (value.isNotEmpty()) {
-                secretStore.put(SecretStore.KEY_ELEVENLABS, value)
-                apiKeyField.setText("")
-                refreshApiKeyStatus()
+                // Keystore can fail on some devices (KeyStoreException,
+                // GeneralSecurityException, ProviderException). Never crash on Save,
+                // and keep the typed text so the user can retry (spec 2.5).
+                val saved = try {
+                    secretStore.put(SecretStore.KEY_ELEVENLABS, value)
+                    true
+                } catch (e: Exception) {
+                    false
+                }
+                if (saved) {
+                    apiKeyField.setText("")
+                    refreshApiKeyStatus()
+                } else {
+                    apiKeyStatus.text = getString(R.string.settings_key_save_failed)
+                }
             }
         }
         findViewById<Button>(R.id.button_clear_key).setOnClickListener {

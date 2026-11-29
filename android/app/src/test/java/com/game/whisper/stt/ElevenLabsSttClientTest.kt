@@ -223,6 +223,25 @@ class ElevenLabsSttClientTest {
     }
 
     @Test
+    fun `quota wording on a 2xx transcript is not a failure`() = runTest {
+        // The transcript itself may contain "credit card payment"; that must reach the user.
+        val body = """{"text":"pay with my credit card payment"}""".toByteArray()
+        assertEquals(
+            SttResult.Text("pay with my credit card payment"),
+            client(FakeTransport(HttpResponse(200, body))).transcribe(wav, Language.AUTO)
+        )
+    }
+
+    @Test
+    fun `billing wording on a 2xx transcript is not a failure`() = runTest {
+        val body = """{"text":"send the billing invoice"}""".toByteArray()
+        assertEquals(
+            SttResult.Text("send the billing invoice"),
+            client(FakeTransport(HttpResponse(200, body))).transcribe(wav, Language.AUTO)
+        )
+    }
+
+    @Test
     fun `io exception maps to network`() = runTest {
         val transport = FakeTransport(throwIo = IOException("no route"))
         assertEquals(

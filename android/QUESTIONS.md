@@ -2,10 +2,8 @@
 
 Open doubts. No blockers; each has a working default in the code, noted with what I chose.
 
-1. **`method.xml` subtype locale.** The brief only requires one `<subtype imeSubtypeMode="keyboard">`. I
-   added `android:imeSubtypeLocale="th_TH"` and `android:label="@string/subtype_label"` so the keyboard shows
-   a readable name in the picker. If the lead wants a language-neutral single subtype, drop the locale or use
-   `"auto"`. Chosen default: `th_TH` (owner's primary language), label from strings.
+1. **`method.xml` subtype locale — RESOLVED (brief 02).** `android:imeSubtypeLocale` dropped; one
+   language-neutral keyboard subtype with `android:label="@string/subtype_label"`.
 
 2. **No launcher icon.** `AndroidManifest.xml` has **no** `android:icon`. The brief requires no binary assets
    and `-o` forbids creating PNGs I cannot verify. Consequence: the launcher entry shows the default Android
@@ -29,20 +27,16 @@ Open doubts. No blockers; each has a working default in the code, noted with wha
    dialog), which would drop a pending "tap to paste" text and force the user to re-record. Alternative:
    only clear pending text when the package/fieldId really changed. Chosen default: follow the brief literally.
 
-6. **`AndroidAudioRecorder` + `MAX_MS`.** The recorder stops capturing its own read loop at 120 s but the
-   *controller* still waits for `ACTION_UP` to call `stop()` and send the audio. The spec says "120 s limit hit
-   → stop and transcribe what was recorded". Today, if the user keeps holding the mic past 120 s, capture
-   stops silently and the transcription only begins when they release. If the lead wants auto-transcribe at
-   120 s, the recorder needs a callback (extra API on the interface, not in the brief). Default: capture caps,
-   flow continues on release.
+6. **120 s cap — RESOLVED (brief 02, item 3).** `AudioRecorder.maxDurationMs` added; the controller's level-poll
+   loop now calls `finishRecording(applyMinimumDuration = false)` when `elapsedMs >= maxDurationMs`, so the take
+   is transcribed immediately even while the key is held. The later `ACTION_UP` is ignored because the state is
+   no longer `Recording`.
 
 7. **Language sent to the polish step.** `CleanupClient.clean(text, language)` receives the same `Language`
    enum as STT (Auto/Thai/English). Brief 2 can decide whether Auto means "send no language hint".
 
-8. **`UiMessage.HTTP_ERROR` code plumbing.** The brief says "`Http` code travels as a field" — but `UiMessage`
-   is an enum, and enums cannot carry per-instance data. I put `httpCode: Int?` on
-   `DictationState.Message` instead. The enum stays a plain enum. If the lead prefers a wrapper type, that is
-   a small refactor of `DictationState.Message` + `WhisperImeService.messageText`.
+8. **`UiMessage.HTTP_ERROR` code plumbing — ACCEPTED (brief 02).** Code travels on
+   `DictationState.Message.httpCode`; the enum stays a plain enum.
 
 9. **`SecretStore.KEY_CLEANUP`** exists for brief 2 but no clean-up client reads it yet.
 

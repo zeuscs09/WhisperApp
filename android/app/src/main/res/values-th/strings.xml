@@ -41,6 +41,7 @@
     <string name="settings_api_key_hint">ElevenLabs API key</string>
     <string name="settings_api_key_saved">บันทึกแล้ว ✓</string>
     <string name="settings_api_key_missing">ยังไม่มี key</string>
+    <string name="settings_key_save_failed">บันทึก key ไม่สำเร็จ</string>
     <string name="settings_save">บันทึก</string>
     <string name="settings_clear">ลบ</string>
     <string name="settings_model_label">รุ่นโมเดล (model id)</string>

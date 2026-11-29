@@ -42,6 +42,8 @@ class AndroidAudioRecorder(private val context: Context) : AudioRecorder {
 
     override val level: Float get() = levelValue
 
+    override val maxDurationMs: Long get() = MAX_MS
+
     override val elapsedMs: Long
         get() {
             val start = startedAtMs
