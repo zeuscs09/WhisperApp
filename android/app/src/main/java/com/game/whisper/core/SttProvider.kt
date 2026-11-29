@@ -13,7 +13,7 @@ enum class SttProvider(
     ELEVENLABS(
         storageKey = "elevenlabs",
         displayName = "ElevenLabs",
-        defaultModel = "scribe_v1"
+        defaultModel = "scribe_v2"
     ),
     GEMINI(
         storageKey = "gemini",

@@ -591,3 +591,77 @@ No Gradle/kotlinc in the sandbox (`~/.gradle` is not writable), so the Kotlin is
 - Checked the lead's `\f` → `\u000C` fix is in place: the only remaining `\f` is inside a raw-string JSON
   literal in `MiniJsonTest`, which is the JSON escape the parser must decode, and the expected value uses
   `\u000C`. That was a genuine miss of mine last round — `\f` is not a Kotlin escape in a normal string.
+
+## Round 7 (brief 07 — settings gear + scribe_v2)
+
+### Changed files
+- `res/layout/keyboard.xml` — root is now a `FrameLayout`; the keyboard column is its first child (all row
+  heights unchanged), the gear is an overlay sibling. `WaveformView` and `status_line` got
+  `paddingHorizontal="52dp"` (48dp gear + 4dp clearance), **equal on both sides**.
+- `res/drawable/ic_settings.xml` — Material "settings" vector, 24dp viewport 24, tinted `@color/on_key`.
+- `res/values/strings.xml`, `values-th/strings.xml` — `cd_settings` ("Settings" / "ตั้งค่า"), and the model-id
+  hint updated from "(e.g. scribe_v1)" to "(e.g. scribe_v2)" so the visible copy matches the new default.
+  EN/TH parity 57/57.
+- `ime/WhisperImeService.kt` — `settingsButton` field, `wireSettings()` (haptic on DOWN, click → `showSettings()`),
+  `setSettingsEnabled()` called once per `render()` before the state `when`; constants `GEAR_ALPHA = 0.7f`,
+  `GEAR_ALPHA_DISABLED = 0.4f`.
+- `stt/ElevenLabsRequest.kt` — `DEFAULT_MODEL` `scribe_v1` → `scribe_v2`.
+- `core/SttProvider.kt` — `ELEVENLABS.defaultModel` `scribe_v1` → `scribe_v2`.
+
+No saved user value is migrated: `AppSettings.sttModelId(provider)` still returns whatever is stored and only
+falls back to `provider.defaultModel` when the stored value is blank, so anyone who already saved `scribe_v1`
+keeps it.
+
+### Why the gear is an overlay, not a row
+A 48dp touch target vertically centred on the 32dp status row (top = 8 + (32−48)/2 = **0dp**, bottom 48dp)
+overflows that row by 8dp at each end. As a child of the 32dp `FrameLayout`, `wrap_content` would grow the row
+to 48dp and the keyboard to 248dp, breaking both "must not change any row height" and the 232dp the lead just
+accepted. Putting it as a `FrameLayout` sibling with `layout_gravity="top|end"` keeps every row at its measured
+height and lets it overlap the mic container's empty top-right corner, as the brief describes. I did **not**
+use `clipChildren=false` anywhere — the gear is inside the root's bounds already.
+
+### Gear bounds in dp, relative to the keyboard content (top-left of the root)
+| | value |
+|---|---|
+| top | **0** (8 + (32 − 48)/2, vertically centred on the 32dp status row) |
+| width | **48** |
+| height | **48** |
+| right edge | **12dp in from the screen edge** — aligned with the enter key |
+| left (absolute) | `W − 60`dp, i.e. **300** at W=360, **351** at W=411, **420** at W=480, **260** at W=320 |
+| bottom | 48 |
+
+### Gear vs mic circle at max scale — checked, no overlap
+The ring at `level = 1` is 96 × 1.15 = **110.4dp** across (radius 55.2dp), centred in the 112dp container whose
+absolute top is 40dp, so the circle centre is at y = 40 + 8 + 48 = **96dp**. Nearest point of the gear box to
+that centre, per width:
+
+| W | mic centre x | nearest distance | ring radius | clearance |
+|---|---|---|---|---|
+| 320dp | 160 | 110.9dp | 55.2dp | **55.7dp** |
+| 360dp | 180 | 129.2dp | 55.2dp | **74.0dp** |
+| 411dp | 206 | 153.2dp | 55.2dp | **98.0dp** |
+| 480dp | 240 | 186.3dp | 55.2dp | **131.1dp** |
+
+Worst case (320dp wide) still clears by 55.7dp, so the gear never sits on the ring or the mic.
+
+### Waveform stays centred
+Simulated bar layout with the 52dp equal padding: left/right gaps are equal at every width tested
+(320/360/411/480dp) and both are ≥ 52dp, i.e. the bars clear the 48dp gear box while staying centred.
+
+### Row heights unchanged
+8 + 32 + 112 + (4 + ~16) + 0 + 52 + 8 = **232dp**, same as accepted for brief 06.
+
+### Tests changed
+`ElevenLabsSttClientTest` only — the three places that pinned the old default:
+- `client(...)` helper: `model: String = "scribe_v1"` → `ElevenLabsRequest.DEFAULT_MODEL`.
+- `body carries model id tag flag and the wav file part`: `contains("scribe_v1")` → `contains(ElevenLabsRequest.DEFAULT_MODEL)`.
+- `model id falls back to the default when blank`: same change.
+
+They now reference the constant rather than a literal, so a future default bump cannot make them lie again
+(that is exactly what broke this round). No assertion logic changed, no other file touched. Tests: 112, unchanged
+in count. No test asserts `SttProvider.defaultModel`, so that edit needed no test change.
+
+### Verified by reading (no compiler here)
+XML well-formed; every `R.id` exists in a layout; every `R.string`/`@string` exists in EN **and** TH (57/57,
+parity diff empty); every `@drawable`/`R.drawable` exists; no unused imports; braces/parens balanced in all 37
+`.kt`. Gear/circle clearance and waveform centring computed numerically as tabulated above.

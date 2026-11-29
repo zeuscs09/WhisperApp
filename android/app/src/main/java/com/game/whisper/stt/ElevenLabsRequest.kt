@@ -32,7 +32,7 @@ data class MultipartRequest(
 object ElevenLabsRequest {
 
     const val ENDPOINT: String = "https://api.elevenlabs.io/v1/speech-to-text"
-    const val DEFAULT_MODEL: String = "scribe_v1"
+    const val DEFAULT_MODEL: String = "scribe_v2"
     const val CONNECT_TIMEOUT_MS: Int = 15_000
     const val READ_TIMEOUT_MS: Int = 60_000
 

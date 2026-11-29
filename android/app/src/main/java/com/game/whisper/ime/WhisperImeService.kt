@@ -69,6 +69,7 @@ class WhisperImeService : InputMethodService() {
     private var micRing: LevelRingView? = null
     private var micButton: ImageButton? = null
     private var hintText: TextView? = null
+    private var settingsButton: ImageButton? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var repeatRunnable: Runnable? = null
@@ -112,12 +113,14 @@ class WhisperImeService : InputMethodService() {
         val space = view.findViewById<ImageButton>(R.id.key_space)
         val backspace = view.findViewById<ImageButton>(R.id.key_backspace)
         val enter = view.findViewById<ImageButton>(R.id.key_enter)
+        val gear = view.findViewById<ImageButton>(R.id.key_settings)
 
         wireMic(mic)
         wireTapKey(space) { commitSpace() }
         wireBackspace(backspace)
         wireTapKey(enter) { performEnter() }
         wireTapKey(globe) { switchKeyboard() }
+        wireSettings(gear)
 
         keyboardView = view
         statusWaveform = waveform
@@ -127,6 +130,7 @@ class WhisperImeService : InputMethodService() {
         micRing = ring
         micButton = mic
         hintText = hint
+        settingsButton = gear
 
         // Re-apply the last known state so a re-inflated view is not blank.
         render(controller.state.value)
@@ -163,6 +167,7 @@ class WhisperImeService : InputMethodService() {
         micRing = null
         micButton = null
         hintText = null
+        settingsButton = null
         super.onDestroy()
     }
 
@@ -235,6 +240,22 @@ class WhisperImeService : InputMethodService() {
         }
     }
 
+    /**
+     * The settings gear (brief 07): 48dp touch target over the status row's right
+     * end, haptic on press, opens Settings. Disabled while a dictation is running so
+     * a stray tap cannot interrupt it; [render] owns that state.
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun wireSettings(gear: ImageButton) {
+        gear.setOnTouchListener { view, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            }
+            false
+        }
+        gear.setOnClickListener { showSettings() }
+    }
+
     private fun scheduleRepeat() {
         cancelRepeat()
         val runnable = object : Runnable {
@@ -282,6 +303,13 @@ class WhisperImeService : InputMethodService() {
         val progress = statusProgress ?: return
         val progressText = statusProgressText ?: return
         val message = statusLine ?: return
+
+        // The gear is interactive only when no dictation is in flight (brief 07).
+        setSettingsEnabled(
+            state !is DictationState.Recording &&
+                state !is DictationState.Transcribing &&
+                state !is DictationState.Cleaning
+        )
 
         // Everything hidden by default; each branch reveals what it needs.
         waveform.visibility = View.GONE
@@ -331,6 +359,14 @@ class WhisperImeService : InputMethodService() {
                 hint.setTextColor(ContextCompat.getColor(this, R.color.hint_text))
             }
         }
+    }
+
+    /** Gear alpha: 70% normally, 40% and non-clickable while dictating. */
+    private fun setSettingsEnabled(enabled: Boolean) {
+        val gear = settingsButton ?: return
+        gear.isEnabled = enabled
+        gear.isClickable = enabled
+        gear.alpha = if (enabled) GEAR_ALPHA else GEAR_ALPHA_DISABLED
     }
 
     private fun setMicIdle(mic: ImageButton, ring: LevelRingView) {
@@ -496,6 +532,8 @@ class WhisperImeService : InputMethodService() {
     private companion object {
         const val RECORDING_SCALE = 1.04f
         const val BUSY_ALPHA = 0.5f
+        const val GEAR_ALPHA = 0.7f
+        const val GEAR_ALPHA_DISABLED = 0.4f
         const val REPEAT_DELAY_MS = 400L
         const val REPEAT_INTERVAL_MS = 60L
     }

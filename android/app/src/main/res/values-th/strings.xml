@@ -9,6 +9,7 @@
     <string name="cd_space">เว้นวรรค</string>
     <string name="cd_delete">ลบ</string>
     <string name="cd_enter">ขึ้นบรรทัด</string>
+    <string name="cd_settings">ตั้งค่า</string>
 
     <!-- Keyboard hints under the mic -->
     <string name="hint_hold_to_talk">กดค้างเพื่อพูด</string>
@@ -51,7 +52,7 @@
     <string name="settings_key_save_failed">บันทึก key ไม่สำเร็จ</string>
     <string name="settings_save">บันทึก</string>
     <string name="settings_clear">ลบ</string>
-    <string name="settings_model_label">รุ่นโมเดล (เช่น scribe_v1)</string>
+    <string name="settings_model_label">รุ่นโมเดล (เช่น scribe_v2)</string>
     <string name="settings_language_label">ภาษา</string>
     <string name="settings_language_auto">อัตโนมัติ (ไทย + อังกฤษ)</string>
     <string name="settings_language_thai">ไทย</string>

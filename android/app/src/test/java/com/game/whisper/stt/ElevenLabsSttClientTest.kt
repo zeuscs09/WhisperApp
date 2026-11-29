@@ -45,7 +45,7 @@ class ElevenLabsSttClientTest {
     private fun client(
         transport: HttpTransport,
         key: String? = "test-key",
-        model: String = "scribe_v1"
+        model: String = ElevenLabsRequest.DEFAULT_MODEL
     ) = ElevenLabsSttClient(transport, { key }, { model })
 
     private val wav = byteArrayOf(0x52, 0x49, 0x46, 0x46, 0x01, 0x00)
@@ -75,7 +75,7 @@ class ElevenLabsSttClientTest {
         val body = transport.bodyText()
 
         assertTrue(body.contains("name=\"model_id\""))
-        assertTrue(body.contains("scribe_v1"))
+        assertTrue(body.contains(ElevenLabsRequest.DEFAULT_MODEL))
         assertTrue(body.contains("name=\"tag_audio_events\""))
         assertTrue(body.contains("false"))
         assertTrue(body.contains("filename=\"audio.wav\""))
@@ -130,7 +130,7 @@ class ElevenLabsSttClientTest {
     fun `model id falls back to the default when blank`() = runTest {
         val transport = FakeTransport(HttpResponse(200, """{"text":"hi"}""".toByteArray()))
         client(transport, model = "  ").transcribe(wav, Language.AUTO)
-        assertTrue(transport.bodyText().contains("scribe_v1"))
+        assertTrue(transport.bodyText().contains(ElevenLabsRequest.DEFAULT_MODEL))
     }
 
     // ---- Missing key ------------------------------------------------------

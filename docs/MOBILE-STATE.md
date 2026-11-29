@@ -36,6 +36,7 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 ## Pi scorecard
 | Brief | Rounds | Good | Bad |
 |---|---|---|---|
+| 07 settings gear + scribe_v2 | 1; 160 s | gear top-right, 48 dp target aligned with enter key, disabled while busy; default scribe_v2 (saved values untouched); 112/112 tests | — |
 | 06 keyboard polish | 1; 190 s | mic round while held (chord at 10% = 59.5 vs circle 59.7 dp), waveform full width centred (18.1/18.1 dp gaps), bigger space icon, 112/112 tests; honestly reported the 216 dp target as unreachable with its arithmetic | height 232 dp vs 216 target — target was the lead's arithmetic error (rows sum to 232), not Pi's |
 | 05 Gemini STT | 1; 320 s | provider switch, per-provider key/model, request mirrors Mac, billing→Quota, provider name in messages; 104/104 tests; 3/3 lead mutants killed | test used `\f` (not a Kotlin escape) → unit-test compile failed; lead fixed (`\u000C`) |
 | 04 UI | 1; 200 s | layout met every measured target (52 dp keys, equal gaps, 96 dp centred mic), light/dark tokens, icons, waveform, settings cards | mic icon too small; settings scrolled under status bar (`clipToPadding=false`) |

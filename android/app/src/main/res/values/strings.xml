@@ -9,6 +9,7 @@
     <string name="cd_space">Space</string>
     <string name="cd_delete">Delete</string>
     <string name="cd_enter">Enter</string>
+    <string name="cd_settings">Settings</string>
 
     <!-- Keyboard hints under the mic -->
     <string name="hint_hold_to_talk">Hold to talk</string>
@@ -51,7 +52,7 @@
     <string name="settings_key_save_failed">Could not save the key</string>
     <string name="settings_save">Save</string>
     <string name="settings_clear">Clear</string>
-    <string name="settings_model_label">Model id (e.g. scribe_v1)</string>
+    <string name="settings_model_label">Model id (e.g. scribe_v2)</string>
     <string name="settings_language_label">Language</string>
     <string name="settings_language_auto">Auto (Thai + English)</string>
     <string name="settings_language_thai">ไทย</string>
