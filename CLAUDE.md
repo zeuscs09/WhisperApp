@@ -48,3 +48,9 @@ macOS menu-bar dictation app (Swift) — กด Fn ค้างแล้วพ�
 6. เปิด toggle ให้ `Whisper` แล้ว quit/open app ใหม่
 
 Restart เครื่องเฉยๆ ไม่ต้อง allow ใหม่ ตราบใดที่ไม่ได้ rebuild/sign `Whisper.app` ใหม่
+
+Known issue — build จาก agent session แล้ว sign ไม่ผ่าน:
+- อาการ: `./make_app.sh` ขึ้น `errSecInternalComponent` แต่ `Whisper.app` ยังเปิดได้ พูดแล้วถอดความได้แต่ไม่ auto paste
+- สาเหตุ: agent session ใช้ login keychain ไม่ได้ (`User interaction is not allowed`) ทำให้ bundle sign ไม่ครบ (`Signature=adhoc`) TCC เลยไม่ให้สิทธิ์ Accessibility
+- ตรวจ: `codesign --verify --deep --strict Whisper.app` ต้องผ่าน และ `codesign -dvv Whisper.app` ต้องขึ้น `Authority=Perch Local Signing`
+- แก้: build ใหม่ตอนที่ keychain ใช้ได้ (หลัง restart/login หรือรันจาก Terminal.app) แล้วให้สิทธิ์ Accessibility ใหม่ตามขั้นตอนข้างบน
