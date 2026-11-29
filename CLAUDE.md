@@ -54,3 +54,7 @@ Known issue — build จาก agent session แล้ว sign ไม่ผ่�
 - สาเหตุ: agent session ใช้ login keychain ไม่ได้ (`User interaction is not allowed`) ทำให้ bundle sign ไม่ครบ (`Signature=adhoc`) TCC เลยไม่ให้สิทธิ์ Accessibility
 - ตรวจ: `codesign --verify --deep --strict Whisper.app` ต้องผ่าน และ `codesign -dvv Whisper.app` ต้องขึ้น `Authority=Perch Local Signing`
 - แก้: build ใหม่ตอนที่ keychain ใช้ได้ (หลัง restart/login หรือรันจาก Terminal.app) แล้วให้สิทธิ์ Accessibility ใหม่ตามขั้นตอนข้างบน
+- ป้องกันแล้ว: `make_app.sh` ประกอบ/sign ใน `Whisper.app.staging` แล้วสลับเข้า `Whisper.app` เฉพาะเมื่อ `codesign --verify` ผ่าน — sign ล้มจะ exit 1 และไม่แตะตัวเดิม (ทดสอบได้ด้วย `WHISPER_SIGN_ID="No Such Identity" ./make_app.sh`)
+- sign ด้วย identity คงที่ ("Perch Local Signing") → designated requirement ผูกกับ certificate ไม่ใช่ cdhash จึง rebuild ได้โดยไม่ต้อง allow Accessibility ใหม่
+
+เปิดเองตอน login: LaunchAgent `~/Library/LaunchAgents/com.game.whisperapp.login.plist` (`open` repo `Whisper.app`, RunAtLoad) — อยู่นอก repo; ถ้าย้าย repo ต้องแก้ path ในไฟล์นี้
