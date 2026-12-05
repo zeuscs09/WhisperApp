@@ -57,6 +57,9 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
   the keyboard sandbox (network without Full Access), so only a real iPhone can say whether in-place recording works.
   Repro: build, `simctl install`, set `.GlobalPreferences AppleKeyboards` = (com.game.whisper.keyboard, en_US…), reboot sim,
   `simctl launch com.game.whisper -keyboard-spike`, read `log stream` for "SPIKE".
+- PENDING (owner, 5 Dec): no iPhone; will test the spike on an **iPad** after returning from Japan (date not given).
+  Owner steps: plug in + Trust, Developer Mode, Xcode → Settings → Accounts → add free Apple ID; then the lead builds
+  to the iPad. Check iPadOS ≥ 18 (deployment target) first. Mac has no Apple signing identity yet (only Perch Local Signing).
 
 ## No-Gradle checks (scratchpad, rerun anytime)
 - `kcheck.sh`: kotlinc 2.0.21 from ~/.gradle + JUnit on core/stt/WavEncoder + tests
