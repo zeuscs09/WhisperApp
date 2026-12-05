@@ -9,7 +9,15 @@ struct WhisperApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if KeyboardSpikeView.requested {
+                KeyboardSpikeView()
+            } else {
+                MainView(model: model)
+            }
+            #else
             MainView(model: model)
+            #endif
         }
     }
 }

@@ -47,6 +47,16 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 - Skeleton builds + runs. `cd ios/WhisperCore && swift test` = 59 tests green (Mac, no simulator). Pi cannot run swift test (sandbox-exec forbidden).
 - Brief 10 done: app builds and runs on iPhone 17 simulator; automated dictation (`-fake-recorder th.wav -autorun 2`, env `SIMCTL_CHILD_WHISPER_DEV_KEYS_DIR=~/.whisperapp`) gives Recording → Transcribing → Thai text in the result card. Not yet checked on screen: Settings sheet, dark mode, error banners, mic-denied banner. NB /tmp is wiped by a reboot: recreate th.wav (say -v Kanya → afconvert → python wave canonical 44-byte header).
 - Next: brief 11 (App Intent / Shortcut) and a visual pass; real iPhone later with a free Apple ID.
+- 5 Dec owner: "pasting by hand won't be good to use" → keyboard spike first (lead-written, throwaway: `ios/KeyboardSpike/`,
+  target WhisperKeyboard, DEBUG host `-keyboard-spike` / `-mic-probe` in `App/KeyboardSpikeView.swift`).
+  Simulator result: keyboard registers (pluginkit), shows without taps (AppleKeyboards pref + ConnectHardwareKeyboard=false),
+  `textDocumentProxy.insertText` lands in the host field; inside the extension AVAudioSession(.record) + AVAudioRecorder
+  start with no error (perm=granted, record=true, ~100 KB in 3 s) and HTTPS works even with fullAccess=false.
+  NOT answered: the audio is digital silence (-120 dB) in the extension AND in the app control (`-mic-probe`), so the
+  simulator mic is dead here (CoreAudio '!hog' error; maybe Mac TCC for Simulator). The simulator also does not enforce
+  the keyboard sandbox (network without Full Access), so only a real iPhone can say whether in-place recording works.
+  Repro: build, `simctl install`, set `.GlobalPreferences AppleKeyboards` = (com.game.whisper.keyboard, en_US…), reboot sim,
+  `simctl launch com.game.whisper -keyboard-spike`, read `log stream` for "SPIKE".
 
 ## No-Gradle checks (scratchpad, rerun anytime)
 - `kcheck.sh`: kotlinc 2.0.21 from ~/.gradle + JUnit on core/stt/WavEncoder + tests
