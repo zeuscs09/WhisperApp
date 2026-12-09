@@ -100,3 +100,9 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
   text in the host field ("ทดสอบจากแอป #1 (mic เปิดมา 5 วิ)" seen by the owner).
   Open: mic peak showed -120 dB (digital zero) while backgrounded — unclear if silence or a bug (spike now prints frames/fmt);
   how long iOS keeps the app alive; auto-return to the host app (owner swipes back by hand now); App Group/paid account for v2.
+- 9 Dec 13:41 brief 11 (iOS keyboard v2) tested by the owner on the iPad: Thai dictation correct, inserted by the keyboard,
+  second tap while the app is warm does NOT bounce (talks straight away), keyboard height OK in portrait and landscape.
+  Lead fixes: keyboard target needed `package: WhisperCore`; two "self before init" errors (KeyboardHost, AppModel).
+  Pi: 1 round, ~$0.18, 96 Swift tests (37 new, 27/27 mutants killed by Pi's own run), could not build.
+  Open: hold-to-talk option (owner asked; options 1 hybrid tap/hold, 2 hold only, 3 keep tap), idle/background lifetime (5, 10 min),
+  copy "Hold nothing: tap, speak, tap." under the mic is odd, auto-return to the host app impossible (swipe back by hand).
