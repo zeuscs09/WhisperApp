@@ -16,13 +16,17 @@ targets:
   Whisper:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    sources: [App]
     info:
       path: App/Info.plist
       properties:
+        # `whisper://record` is the keyboard's bounce (it cannot open its app any other
+        # way) and `whisper://stop` closes the mic. The old `whisperspike` scheme is gone.
         CFBundleURLTypes:
           - CFBundleURLName: com.game.whisper
-            CFBundleURLSchemes: [whisperspike]
+            CFBundleURLSchemes: [whisper]
+        # Keeps the app alive with the microphone warm while the owner types in another
+        # app (proven on the iPad: 82 s+). Only while a take or the warm mic is open.
         UIBackgroundModes: [audio]
     dependencies:
       - package: WhisperCore
@@ -40,12 +44,18 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  # The keyboard extension (brief 11). Sources live in `Keyboard/` — renamed from the
+  # spike's `KeyboardSpike/`, which also held the throwaway view (now deleted). The
+  # `Shared/` folder (SpikeShared) is gone with it: the wire format is WhisperCore's.
+  # `Keyboard/Info.plist` is regenerated from the properties below on every XcodeGen run.
   WhisperKeyboard:
     type: app-extension
     platform: iOS
-    sources: [KeyboardSpike, Shared]
+    sources: [Keyboard]
+    dependencies:
+      - package: WhisperCore
     info:
-      path: KeyboardSpike/Info.plist
+      path: Keyboard/Info.plist
       properties:
         CFBundleDisplayName: Whisper
         NSExtension:
@@ -56,6 +66,8 @@ targets:
             PrefersRightToLeft: false
             PrimaryLanguage: en-US
             RequestsOpenAccess: true
+        # Loopback is reachable from the keyboard only with Full Access (network); this
+        # is the exception that lets its plain-HTTP poll of 127.0.0.1:48123 through.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:

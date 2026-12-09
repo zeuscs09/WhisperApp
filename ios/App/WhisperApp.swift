@@ -4,20 +4,27 @@ import WhisperCore
 @main
 struct WhisperApp: App {
     /// One model for the whole app: it owns the controller, so a take that is still
-    /// transcribing survives a trip to Settings and back.
+    /// transcribing survives a trip to Settings and back. It also owns the keyboard
+    /// bridge and the warm mic (brief 11).
     @State private var model = AppModel()
 
     var body: some Scene {
         WindowGroup {
             Group {
                 #if DEBUG
-                if KeyboardSpikeView.requested {
-                    KeyboardSpikeView()
+                if KeyboardHostDebugView.requested {
+                    KeyboardHostDebugView()
+                } else if model.keyboardReadyScreen {
+                    KeyboardHostView(model: model)
                 } else {
                     MainView(model: model)
                 }
                 #else
-                MainView(model: model)
+                if model.keyboardReadyScreen {
+                    KeyboardHostView(model: model)
+                } else {
+                    MainView(model: model)
+                }
                 #endif
             }
             #if DEBUG
@@ -27,9 +34,9 @@ struct WhisperApp: App {
                 }
             }
             #endif
-            // SPIKE 2: the keyboard bounces here to open the mic.
+            // The keyboard bounced here (`whisper://record`) or asked us to stop.
             .onOpenURL { url in
-                if url.scheme == SpikeShared.scheme { SpikeSession.shared.start() }
+                model.handleKeyboardURL(url)
             }
         }
     }

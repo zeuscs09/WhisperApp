@@ -21,10 +21,17 @@ final class AppModel {
 
     let settings: AppSettings
 
+    /// The keyboard flow (brief 11): warm mic, loopback bridge, keyboard-driven takes.
+    @ObservationIgnored let keyboard: KeyboardHost
+    /// The screen shown after the keyboard opened the mic (`whisper://record`).
+    /// Published so `WhisperApp` can show the calm "ready" view instead of the mic.
+    var keyboardReadyScreen: Bool = false
+
     @ObservationIgnored private let secrets: SecretStoring
     @ObservationIgnored private let recorder: AudioRecording
     @ObservationIgnored private let controller: DictationController
     @ObservationIgnored private let sink: PasteboardSink
+    @ObservationIgnored private let bridge: KeyboardBridge
 
     /// `-fake-recorder <path>` in DEBUG builds swaps in a WAV file (see `FakeWavRecorder`).
     init(
@@ -62,6 +69,20 @@ final class AppModel {
             provider: { settings.provider },
             onState: { newState in stateHandler?(newState) }
         )
+
+        let bridge = KeyboardBridge()
+        self.bridge = bridge
+        self.keyboard = KeyboardHost(
+            bridge: bridge,
+            settings: settings,
+            secrets: self.secrets,
+            messageText: { message, provider, httpCode in
+                MessageText.text(for: message, provider: provider, httpCode: httpCode)
+            }
+        )
+        // `keyboard` is a `let` assigned above; nothing else captures it before this.
+        // The bridge lives as long as the app; its 5 min mic timeout belongs to the host.
+        bridge.start()
 
         stateHandler = { [weak self] newState in
             guard let self else { return }
@@ -101,6 +122,11 @@ final class AppModel {
                 // calling the controller would only add a message on top of them.
                 return
             }
+            // A take from the main screen owns the microphone: the keyboard's warm
+            // engine must let go of the input first (brief 11), and a transcript it
+            // was still holding is no longer wanted.
+            self.keyboard.suspend()
+            self.bridge.clearResult()
             self.controller.start()
         }
     }
@@ -138,6 +164,39 @@ final class AppModel {
     func clearResult() {
         lastResult = nil
     }
+
+    // MARK: Keyboard URL (brief 11)
+
+    /// `whisper://record` — the keyboard bounced here: open the mic so the first tap is
+    /// instant, ask for the microphone if needed, and show the calm "ready" screen.
+    func handleKeyboardURL(_ url: URL) {
+        guard url.scheme == KeyboardURL.scheme else { return }
+        switch KeyboardURL.action(of: url) {
+        case .record:
+            requestMicPermissionIfNeeded { [weak self] granted in
+                guard let self else { return }
+                guard granted else {
+                    // The banner on the main screen offers Settings; no calm screen.
+                    self.keyboardReadyScreen = false
+                    return
+                }
+                self.keyboard.openMic()
+                self.keyboardReadyScreen = true
+            }
+        case .stop:
+            keyboard.closeMic()
+            keyboardReadyScreen = false
+        case .unknown:
+            break
+        }
+    }
+
+    /// Leaves the calm screen (the owner tapped "Back to the app" or swiped it away).
+    /// The mic stays warm: that is what makes the next keyboard tap instant.
+    func dismissKeyboardReadyScreen() {
+        keyboardReadyScreen = false
+    }
+
 
     // MARK: API keys
 

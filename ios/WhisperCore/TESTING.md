@@ -36,3 +36,38 @@ pointing the caches at a repo-local directory (same error). **Please run
 - `Task.isCancelled` inside a `@MainActor` closure that awaits an external `sleep` is
   not a reliable "this timer was superseded" test after the await. The controller now
   uses a generation counter, and a test covers it.
+
+## Brief 11 — the keyboard tests (same sandbox, a better harness)
+
+Still no `swift test` here (`sandbox-exec: sandbox_apply: Operation not permitted`).
+This time the suite ran as a **real XCTest bundle** instead of re-implemented
+assertions, which caught two real bugs the stand-in could not (see below). The harness
+lived in `ios/.build/scratch/` (git-ignored) and is not part of the repo:
+
+1. Build `WhisperCore` as a static library with a module interface:
+   `swiftc -swift-version 5 -emit-module -module-name WhisperCore -enable-testing
+   -emit-module-path build/WhisperCore.swiftmodule -emit-library -static
+   -o build/libWhisperCore.a Sources/WhisperCore/*.swift`
+2. Build the tests as a bundle against XCTest in the platform SDK
+   (`-framework XCTest -lXCTestSwiftSupport`, from `MacOSX.platform/Developer/Library/
+   Frameworks` and `…/Developer/usr/lib`), into a `TestBundle.xctest` directory with a
+   minimal `Info.plist` (`CFBundleExecutable`, `CFBundlePackageType BNDL`).
+3. `xcrun xctest build/TestBundle.xctest` → `Executed 37 tests, 0 failures`.
+4. 27 single-line mutants in `KeyboardUiState.swift`, `KeyboardBridgeProtocol.swift`
+   and `KeyboardBridgeServer.swift`, each rebuilt and re-run: all 27 caught
+   (`App/NOTES.md` has the table).
+
+Bugs the real-XCTest run caught (both fixed):
+
+- `JSONSerialization` **drops** keys whose value is `nil`; the first encoder produced no
+  `"result"`/`"message"` key at all instead of `null`.
+- Swift's `Character` is a grapheme cluster, so `"\r\n"` is one Character equal to
+  neither `"\r"` nor `"\n"`, and a CRLF request line was not truncated. The parser now
+  iterates `unicodeScalars`.
+
+Other traps from this run:
+
+- An assertion over `KeyboardUiState.message(…)` resolved to
+  `XCTAssertEqual(String?, _)`; both sides became `nil` and it **passed**. The tests
+  that need it compare `String(describing:)` of the state, and the display's optional
+  message is called `note` so no other assertion can pick the wrong overload.

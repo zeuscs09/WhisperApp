@@ -179,8 +179,9 @@ final class AudioEngineRecorder: AudioRecording {
     }
 
     /// RMS over the buffer, normalised and clamped to 0…1 (same rule as Android).
-    /// `nonisolated` because the audio thread calls it, not the main actor.
-    nonisolated private static func rmsLevel(_ samples: UnsafePointer<Int16>, count: Int) -> Float {
+    /// `nonisolated` because the audio thread calls it, not the main actor. Also used by
+    /// `WarmRecorder` (brief 11), so the warm mic's level ring matches the main screen's.
+    nonisolated static func rmsLevel(_ samples: UnsafePointer<Int16>, count: Int) -> Float {
         guard count > 0 else { return 0 }
         var sum: Double = 0
         for index in 0..<count {

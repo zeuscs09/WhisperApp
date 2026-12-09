@@ -1,30 +1,47 @@
-# QUESTIONS — brief 10 (iOS app)
+# QUESTIONS — brief 11 (iOS keyboard)
 
-1. **`ios/project.yml` — nothing needed, I believe.** The target sources `App` as a
-   folder, so new `.swift` files and `Localizable.xcstrings` are picked up with no edit.
-   I did not touch it. If `xcodegen` needs `defaultLocalization` or a known-regions list
-   for Thai, that is a one-line addition — please say and I will send it.
+1. **`requiredInterfaceType = .loopback` (untested on the iPad).** The spike's listener
+   was `NWListener(using: .tcp)`, and the keyboard (Full Access) reached it. I added the
+   loopback restriction because the brief asks for loopback-only. If the keyboard gets
+   `noAnswer` while the app still answers Safari/`curl` on the iPad, delete that one
+   line in `App/KeyboardBridge.swift` — the listener is then plain TCP, still bound to
+   `127.0.0.1`-only clients (the keyboard asks `127.0.0.1`), just not enforced by
+   Network.framework. Say which you want and I will change it in the reply round.
 
-2. **`CFBundleLocalizations` / `CFBundleDevelopmentRegion`.** `project.yml` sets
-   `INFOPLIST_KEY_*` for the generated Info.plist but nothing for localisation. The
-   catalog should be enough (Xcode adds `CFBundleLocalizations` from the catalog at build
-   time), but if the Thai strings do not appear on a Thai simulator, that is the first
-   place to look.
+2. **`-keyboard-host` name.** I kept the brief's argument (`-keyboard-host`) for the
+   DEBUG focused-`TextField` screen and deleted `-keyboard-spike` and `-mic-probe`.
+   `AutoRun` (`-autorun`) still works on the main screen only — the keyboard host screen
+   has no autorun.
 
-3. **The mic button is disabled while transcribing** (`isTranscribing`), which also
-   means the effect of the core's "`start()` while transcribing is ignored" rule is not
-   reachable from the UI. Say if you would rather keep it enabled and let the core decide.
+3. **One `DictationController` per mode.** The keyboard flow gets its own controller and
+   `WarmRecorder` inside `KeyboardHost`; the main screen keeps `AppModel`'s. Sharing one
+   would mean switching recorders inside a live controller, which the core does not
+   support (it reads `recorder.maxDuration`/`level` throughout a take). The model
+   suspends the warm path before a main-screen take. If you would rather have a single
+   controller with a swappable recorder, that is a `WhisperCore` change (a brief 12),
+   not a keyboard change.
 
-4. **Result card content.** It shows `lastResult` from `PasteboardSink` (the exact text
-   that was copied). The brief's "after a result: text is copied to the clipboard
-   automatically" is covered, but there is no re-read of the pasteboard: if the owner
-   copies something else, the card still shows the last transcript. Fine for v1?
+4. **`whisper://stop` has no keyboard button.** The brief lists it, so `AppModel`
+   handles it, but nothing in the keyboard opens it (the keyboard cannot close the app
+   and does not need to: the × cancels the take and the mic idles out after 5 min).
+   Tell me if there is a UI you want for "close the mic from the keyboard"
+   (e.g. long-press the ×).
 
-5. **`noSpeech` after a 0.3 s take with no audio.** On iOS the recorder returns `[]` only
-   when nothing was captured at all (or the fake WAV is empty), which the core drops to
-   `.idle` silently (no message). Android behaves the same. Nothing to do, just noting it.
+5. **Result expiry is 60 s from *publication*, not from the last poll.** A result the
+   keyboard never acks (keyboard dismissed mid-transcription) disappears after a minute
+   and will not be typed later. The brief says "60 s"; if you want 60 s **from the
+   last poll** instead, that is a two-line change in `BridgeResults.pending`.
 
-6. **`AVAudioApplication.requestRecordPermission` has no `NSMicrophoneUsageDescription`
-   fallback**: without the plist key the request fails and iOS kills the app. The key is
-   in `project.yml` (`INFOPLIST_KEY_NSMicrophoneUsageDescription`) already — do not drop
-   it when the Info.plist is regenerated.
+6. **A fresh result from a dead app is not shown.** `KeyboardUiState` puts the stale
+   check (3 s heartbeat) ahead of the message/result branches, so nothing from a
+   suspended app is displayed; the next tap bounces to it and the result is served
+   again. The tests pin this (`testAFreshMessageFromADeadAppDoesNotShow`). If you would
+   rather show a result even from a stale answer, it is one reorder.
+
+7. **Settings cannot deep-link to the keyboard page.** The card is text only, with the
+   exact path. iOS has no public URL for "keyboards"; the best available is the app's
+   own settings page, which would not help.
+
+8. **`App/Info.plist` is hand-edited** (the scheme change). XcodeGen adds missing keys to
+   an existing `path:` plist but does not rewrite values, so the two must stay in step —
+   they are (`whisper` in both places).

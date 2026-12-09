@@ -28,6 +28,7 @@ struct SettingsView: View {
                 keySection
                 modelSection
                 languageSection
+                keyboardSection
                 microphoneSection
                 aboutSection
             }
@@ -161,6 +162,35 @@ struct SettingsView: View {
         } header: {
             Text("Microphone", comment: "Settings: microphone section header")
         }
+    }
+
+    /// Brief 11: the three setup steps on the keyboard side, and the idle timeout the
+    /// owner can expect. Static text: the app cannot open the keyboard settings page
+    /// deep enough to be useful (`UIApplication.openSettingsURLString` lands on the app).
+    private var keyboardSection: some View {
+        let minutes = Int(BridgeTiming.micIdleTimeout / 60)
+        return Section {
+            setupStep(1, String(localized: "Settings → General → Keyboard → Keyboards → Add New Keyboard → Whisper", comment: "Keyboard setup step 1"))
+            setupStep(2, String(localized: "Tap Whisper, then turn on Allow Full Access", comment: "Keyboard setup step 2"))
+            setupStep(3, String(localized: "Open Whisper once from the keyboard (it opens this app for you)", comment: "Keyboard setup step 3"))
+        } header: {
+            Text("Keyboard", comment: "Settings: keyboard section header")
+        } footer: {
+            Text(String(format: String(localized: "The microphone closes after %lld minutes without a take and reopens on the next one.", comment: "Settings: keyboard footer; the number is the idle timeout in minutes"), Int64(minutes)))
+        }
+    }
+
+    private func setupStep(_ number: Int, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(verbatim: "\(number).")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.primary)
+            Text(text)
+                .font(.footnote)
+                .foregroundStyle(Theme.onKey)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var aboutSection: some View {

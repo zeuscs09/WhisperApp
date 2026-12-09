@@ -23,7 +23,7 @@
 			<string>com.game.whisper</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>whisperspike</string>
+				<string>whisper</string>
 			</array>
 		</dict>
 	</array>

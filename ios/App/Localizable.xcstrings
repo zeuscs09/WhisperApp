@@ -9,7 +9,7 @@
             "state": "translated",
             "value": "%1$@ key"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -17,7 +17,7 @@
           }
         }
       }
-    }, 
+    },
     "%@: billing or quota problem": {
       "comment": "Status line: Gemini billing / quota wording",
       "localizations": {
@@ -26,7 +26,7 @@
             "state": "translated",
             "value": "%1$@: billing or quota problem"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -34,7 +34,7 @@
           }
         }
       }
-    }, 
+    },
     "%@: error %lld": {
       "comment": "Status line: unexpected HTTP status; the number is the status code",
       "localizations": {
@@ -43,7 +43,7 @@
             "state": "translated",
             "value": "%1$@: error %2$lld"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -51,7 +51,7 @@
           }
         }
       }
-    }, 
+    },
     "%@: key rejected": {
       "comment": "Status line: the provider refused the API key",
       "localizations": {
@@ -60,7 +60,7 @@
             "state": "translated",
             "value": "%1$@: key rejected"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -68,7 +68,7 @@
           }
         }
       }
-    }, 
+    },
     "%@: no API key saved": {
       "comment": "Status line: no API key saved for this provider",
       "localizations": {
@@ -77,7 +77,7 @@
             "state": "translated",
             "value": "Add your %1$@ key in Settings"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -85,7 +85,7 @@
           }
         }
       }
-    }, 
+    },
     "%@: out of credits": {
       "comment": "Status line: the provider is out of credits",
       "localizations": {
@@ -94,7 +94,7 @@
             "state": "translated",
             "value": "%1$@: out of credits"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -102,7 +102,7 @@
           }
         }
       }
-    }, 
+    },
     "%@: too many requests": {
       "comment": "Status line: rate limited",
       "localizations": {
@@ -111,7 +111,7 @@
             "state": "translated",
             "value": "%1$@: too many requests"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -119,7 +119,7 @@
           }
         }
       }
-    }, 
+    },
     "%@: took too long, try again": {
       "comment": "Status line: the provider timed out",
       "localizations": {
@@ -128,7 +128,7 @@
             "state": "translated",
             "value": "%1$@: took too long, try again"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -136,7 +136,7 @@
           }
         }
       }
-    }, 
+    },
     "%@: unexpected response": {
       "comment": "Status line: the provider answered with something unreadable",
       "localizations": {
@@ -145,7 +145,7 @@
             "state": "translated",
             "value": "%1$@: unexpected response"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -153,7 +153,7 @@
           }
         }
       }
-    }, 
+    },
     "API key": {
       "comment": "Settings: API key field placeholder",
       "localizations": {
@@ -162,7 +162,7 @@
             "state": "translated",
             "value": "API key"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -170,7 +170,7 @@
           }
         }
       }
-    }, 
+    },
     "About": {
       "comment": "Settings: about section header",
       "localizations": {
@@ -179,7 +179,7 @@
             "state": "translated",
             "value": "About"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -187,7 +187,24 @@
           }
         }
       }
-    }, 
+    },
+    "Allow Full Access for Whisper in Settings → General → Keyboard → Keyboards → Whisper.": {
+      "comment": "Keyboard status: Full Access is off",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Full Access for Whisper in Settings → General → Keyboard → Keyboards → Whisper."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด Allow Full Access ให้ Whisper ที่ ตั้งค่า → ทั่วไป → คีย์บอร์ด → คีย์บอร์ด → Whisper"
+          }
+        }
+      }
+    },
     "Allow microphone": {
       "comment": "Settings: ask for microphone permission",
       "localizations": {
@@ -196,7 +213,7 @@
             "state": "translated",
             "value": "Allow microphone"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -204,7 +221,7 @@
           }
         }
       }
-    }, 
+    },
     "Allow microphone access in Settings": {
       "comment": "Status line: microphone permission is denied",
       "localizations": {
@@ -213,7 +230,7 @@
             "state": "translated",
             "value": "Allow microphone access in Settings"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -221,7 +238,7 @@
           }
         }
       }
-    }, 
+    },
     "Allowed": {
       "comment": "Settings: microphone permission granted",
       "localizations": {
@@ -230,7 +247,7 @@
             "state": "translated",
             "value": "Allowed"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -238,7 +255,7 @@
           }
         }
       }
-    }, 
+    },
     "Auto (Thai + English)": {
       "comment": "Language setting: detect the language of each take",
       "localizations": {
@@ -247,7 +264,7 @@
             "state": "translated",
             "value": "Auto (Thai + English)"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -255,7 +272,41 @@
           }
         }
       }
-    }, 
+    },
+    "Cancel dictation": {
+      "comment": "Keyboard: the small × while recording",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel dictation"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยกเลิกการพูด"
+          }
+        }
+      }
+    },
+    "Check the microphone permission in Settings, then open Whisper from the keyboard again.": {
+      "comment": "Calm screen when the mic is unavailable",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the microphone permission in Settings, then open Whisper from the keyboard again."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตรวจสอบสิทธิ์ไมโครโฟนในตั้งค่า แล้วเปิด Whisper จากคีย์บอร์ดอีกครั้ง"
+          }
+        }
+      }
+    },
     "Clear": {
       "comment": "Result card button: discard the result",
       "localizations": {
@@ -264,7 +315,7 @@
             "state": "translated",
             "value": "Clear"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -272,7 +323,7 @@
           }
         }
       }
-    }, 
+    },
     "Copied ✓": {
       "comment": "Result card button after copying",
       "localizations": {
@@ -281,7 +332,7 @@
             "state": "translated",
             "value": "Copied ✓"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -289,7 +340,7 @@
           }
         }
       }
-    }, 
+    },
     "Copy": {
       "comment": "Result card button: copy the text again",
       "localizations": {
@@ -298,7 +349,7 @@
             "state": "translated",
             "value": "Copy"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -306,7 +357,7 @@
           }
         }
       }
-    }, 
+    },
     "Could not save the key": {
       "comment": "Settings: the Keychain refused the key",
       "localizations": {
@@ -315,7 +366,7 @@
             "state": "translated",
             "value": "Could not save the key"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -323,7 +374,7 @@
           }
         }
       }
-    }, 
+    },
     "Done": {
       "comment": "Settings screen: close the sheet",
       "localizations": {
@@ -332,7 +383,7 @@
             "state": "translated",
             "value": "Done"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -340,7 +391,7 @@
           }
         }
       }
-    }, 
+    },
     "ElevenLabs": {
       "comment": "Speech-to-text provider name",
       "localizations": {
@@ -349,7 +400,7 @@
             "state": "translated",
             "value": "ElevenLabs"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -357,7 +408,7 @@
           }
         }
       }
-    }, 
+    },
     "English": {
       "comment": "Language setting: English only",
       "localizations": {
@@ -366,7 +417,7 @@
             "state": "translated",
             "value": "English"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -374,7 +425,24 @@
           }
         }
       }
-    }, 
+    },
+    "Full Access is off": {
+      "comment": "Keyboard: the mic button without Full Access",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Access is off"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Access ปิดอยู่"
+          }
+        }
+      }
+    },
     "Gemini": {
       "comment": "Speech-to-text provider name",
       "localizations": {
@@ -383,7 +451,7 @@
             "state": "translated",
             "value": "Gemini"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -391,7 +459,24 @@
           }
         }
       }
-    }, 
+    },
+    "Hold nothing: tap, speak, tap.": {
+      "comment": "Keyboard hint when idle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold nothing: tap, speak, tap."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ต้องกดค้าง: แตะ พูด แตะ"
+          }
+        }
+      }
+    },
     "Language": {
       "comment": "Settings: language label and section header",
       "localizations": {
@@ -400,7 +485,7 @@
             "state": "translated",
             "value": "Language"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -408,7 +493,7 @@
           }
         }
       }
-    }, 
+    },
     "Leave empty to use the default.": {
       "comment": "Settings: model id footer",
       "localizations": {
@@ -417,7 +502,7 @@
             "state": "translated",
             "value": "Leave empty to use the default."
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -425,7 +510,7 @@
           }
         }
       }
-    }, 
+    },
     "Microphone": {
       "comment": "Settings: microphone permission label and section header",
       "localizations": {
@@ -434,7 +519,7 @@
             "state": "translated",
             "value": "Microphone"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -442,7 +527,7 @@
           }
         }
       }
-    }, 
+    },
     "Microphone is busy": {
       "comment": "Status line: another app is using the microphone",
       "localizations": {
@@ -451,7 +536,7 @@
             "state": "translated",
             "value": "Microphone is busy"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -459,7 +544,7 @@
           }
         }
       }
-    }, 
+    },
     "Model": {
       "comment": "Settings: model id section header",
       "localizations": {
@@ -468,7 +553,7 @@
             "state": "translated",
             "value": "Model"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -476,7 +561,7 @@
           }
         }
       }
-    }, 
+    },
     "No internet connection": {
       "comment": "Status line: the request never reached the provider",
       "localizations": {
@@ -485,7 +570,7 @@
             "state": "translated",
             "value": "No internet connection"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -493,7 +578,7 @@
           }
         }
       }
-    }, 
+    },
     "No key saved": {
       "comment": "Settings: no API key stored for this provider",
       "localizations": {
@@ -502,7 +587,7 @@
             "state": "translated",
             "value": "No key saved"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -510,7 +595,7 @@
           }
         }
       }
-    }, 
+    },
     "No speech heard": {
       "comment": "Status line: the transcript came back empty",
       "localizations": {
@@ -519,7 +604,7 @@
             "state": "translated",
             "value": "No speech heard"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -527,7 +612,7 @@
           }
         }
       }
-    }, 
+    },
     "Not allowed": {
       "comment": "Settings: microphone permission missing",
       "localizations": {
@@ -536,7 +621,7 @@
             "state": "translated",
             "value": "Not allowed"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -544,7 +629,24 @@
           }
         }
       }
-    }, 
+    },
+    "One moment…": {
+      "comment": "Keyboard hint while transcribing",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One moment…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รอสักครู่…"
+          }
+        }
+      }
+    },
     "Open Settings": {
       "comment": "Banner button: opens the system settings for this app",
       "localizations": {
@@ -553,7 +655,7 @@
             "state": "translated",
             "value": "Open Settings"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -561,7 +663,41 @@
           }
         }
       }
-    }, 
+    },
+    "Open Whisper once from the keyboard (it opens this app for you)": {
+      "comment": "Keyboard setup step 3",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Whisper once from the keyboard (it opens this app for you)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด Whisper จากคีย์บอร์ดหนึ่งครั้ง (แอปจะเปิดเองให้)"
+          }
+        }
+      }
+    },
+    "Opening Whisper…": {
+      "comment": "Keyboard status: bouncing to the app",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening Whisper…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังเปิด Whisper…"
+          }
+        }
+      }
+    },
     "Opens Settings": {
       "comment": "Accessibility hint: the message opens Settings",
       "localizations": {
@@ -570,7 +706,7 @@
             "state": "translated",
             "value": "Opens Settings"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -578,7 +714,7 @@
           }
         }
       }
-    }, 
+    },
     "Provider": {
       "comment": "Settings: speech-to-text provider label",
       "localizations": {
@@ -587,7 +723,7 @@
             "state": "translated",
             "value": "Provider"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -595,7 +731,24 @@
           }
         }
       }
-    }, 
+    },
+    "Ready, tap the mic": {
+      "comment": "Keyboard status: the app is warm after the bounce",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready, tap the mic"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พร้อมแล้ว แตะไมค์ได้เลย"
+          }
+        }
+      }
+    },
     "Recording level": {
       "comment": "Accessibility label for the live microphone waveform",
       "localizations": {
@@ -604,7 +757,7 @@
             "state": "translated",
             "value": "Recording level"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -612,7 +765,7 @@
           }
         }
       }
-    }, 
+    },
     "Result copied": {
       "comment": "Status line: the transcript is on the clipboard",
       "localizations": {
@@ -621,7 +774,7 @@
             "state": "translated",
             "value": "Result copied"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -629,7 +782,7 @@
           }
         }
       }
-    }, 
+    },
     "Save": {
       "comment": "Settings: save the API key",
       "localizations": {
@@ -638,7 +791,7 @@
             "state": "translated",
             "value": "Save"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -646,7 +799,7 @@
           }
         }
       }
-    }, 
+    },
     "Saved ✓": {
       "comment": "Settings: an API key is stored for this provider",
       "localizations": {
@@ -655,7 +808,7 @@
             "state": "translated",
             "value": "Saved ✓"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -663,7 +816,7 @@
           }
         }
       }
-    }, 
+    },
     "Settings": {
       "comment": "Settings screen title and gear accessibility label",
       "localizations": {
@@ -672,7 +825,7 @@
             "state": "translated",
             "value": "Settings"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -680,7 +833,24 @@
           }
         }
       }
-    }, 
+    },
+    "Settings → General → Keyboard → Keyboards → Add New Keyboard → Whisper": {
+      "comment": "Keyboard setup step 1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings → General → Keyboard → Keyboards → Add New Keyboard → Whisper"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งค่า → ทั่วไป → คีย์บอร์ด → คีย์บอร์ด → เพิ่มคีย์บอร์ดใหม่ → Whisper"
+          }
+        }
+      }
+    },
     "Speech-to-text": {
       "comment": "Settings: provider section header",
       "localizations": {
@@ -689,7 +859,7 @@
             "state": "translated",
             "value": "Speech-to-text"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -697,7 +867,24 @@
           }
         }
       }
-    }, 
+    },
+    "Start dictation": {
+      "comment": "Keyboard: the mic button when idle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start dictation"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่มพูด"
+          }
+        }
+      }
+    },
     "Start recording": {
       "comment": "Accessibility label for the mic button when idle",
       "localizations": {
@@ -706,7 +893,7 @@
             "state": "translated",
             "value": "Start recording"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -714,7 +901,24 @@
           }
         }
       }
-    }, 
+    },
+    "Stop dictation": {
+      "comment": "Keyboard: the mic button while recording",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop dictation"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หยุดพูด"
+          }
+        }
+      }
+    },
     "Stop recording": {
       "comment": "Accessibility label for the mic button while recording",
       "localizations": {
@@ -723,7 +927,7 @@
             "state": "translated",
             "value": "Stop recording"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -731,7 +935,7 @@
           }
         }
       }
-    }, 
+    },
     "Stored in the Keychain on this device. The key is never shown again.": {
       "comment": "Settings: API key footer",
       "localizations": {
@@ -740,7 +944,7 @@
             "state": "translated",
             "value": "Stored in the Keychain on this device. The key is never shown again."
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -748,7 +952,75 @@
           }
         }
       }
-    }, 
+    },
+    "Swipe back to your app.": {
+      "comment": "Calm screen: how to return to the app being typed in",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe back to your app."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปัดกลับไปที่แอปของคุณ"
+          }
+        }
+      }
+    },
+    "Tap Whisper, then turn on Allow Full Access": {
+      "comment": "Keyboard setup step 2",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Whisper, then turn on Allow Full Access"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แตะ Whisper แล้วเปิด Allow Full Access"
+          }
+        }
+      }
+    },
+    "Tap the mic to dictate": {
+      "comment": "Keyboard status: idle, app warm or unknown",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the mic to dictate"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แตะไมค์เพื่อพูด"
+          }
+        }
+      }
+    },
+    "Tap the mic to stop": {
+      "comment": "Keyboard hint while recording",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the mic to stop"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แตะไมค์เพื่อหยุด"
+          }
+        }
+      }
+    },
     "Tap to stop": {
       "comment": "Hint under the mic while recording",
       "localizations": {
@@ -757,7 +1029,7 @@
             "state": "translated",
             "value": "Tap to stop"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -765,7 +1037,7 @@
           }
         }
       }
-    }, 
+    },
     "Tap to talk": {
       "comment": "Hint under the mic",
       "localizations": {
@@ -774,7 +1046,7 @@
             "state": "translated",
             "value": "Tap to talk"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -782,7 +1054,24 @@
           }
         }
       }
-    }, 
+    },
+    "The microphone closes after %lld minutes without a take and reopens on the next one.": {
+      "comment": "Settings: keyboard footer; the number is the idle timeout in minutes",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone closes after %lld minutes without a take and reopens on the next one."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไมโครโฟนจะปิดหลังไม่มีเสียง %lld นาที และเปิดใหม่เมื่อพูดครั้งถัดไป"
+          }
+        }
+      }
+    },
     "Transcribing…": {
       "comment": "Status line: a take is being transcribed",
       "localizations": {
@@ -791,7 +1080,7 @@
             "state": "translated",
             "value": "Transcribing…"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -799,7 +1088,7 @@
           }
         }
       }
-    }, 
+    },
     "Version": {
       "comment": "Settings: app version label",
       "localizations": {
@@ -808,7 +1097,7 @@
             "state": "translated",
             "value": "Version"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -816,7 +1105,41 @@
           }
         }
       }
-    }, 
+    },
+    "Whisper could not open the microphone.": {
+      "comment": "Calm screen after the keyboard opened the app: the mic refused",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper could not open the microphone."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper เปิดไมโครโฟนไม่ได้"
+          }
+        }
+      }
+    },
+    "Whisper keyboard is ready.": {
+      "comment": "Calm screen after the keyboard opened the app: the mic is warm",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper keyboard is ready."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คีย์บอร์ด Whisper พร้อมแล้ว"
+          }
+        }
+      }
+    },
     "Whisper needs the microphone to hear you.": {
       "comment": "Banner: microphone permission was refused",
       "localizations": {
@@ -825,7 +1148,7 @@
             "state": "translated",
             "value": "Whisper needs the microphone to hear you."
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -833,7 +1156,24 @@
           }
         }
       }
-    }, 
+    },
+    "Without Full Access Whisper cannot reach the app.": {
+      "comment": "Keyboard hint without Full Access",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without Full Access Whisper cannot reach the app."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถ้าไม่เปิด Full Access Whisper จะเชื่อมต่อกับแอปไม่ได้"
+          }
+        }
+      }
+    },
     "ไทย": {
       "comment": "Language setting: Thai only",
       "localizations": {
@@ -842,7 +1182,7 @@
             "state": "translated",
             "value": "ไทย"
           }
-        }, 
+        },
         "th": {
           "stringUnit": {
             "state": "translated",
@@ -851,6 +1191,6 @@
         }
       }
     }
-  }, 
+  },
   "version": "1.0"
 }
