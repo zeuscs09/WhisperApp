@@ -43,6 +43,10 @@ final class KeyboardViewController: UIInputViewController {
     /// Set when the keyboard came back after a bounce; the next tap records without a
     /// second round trip (the app was just opened for exactly that).
     private var awaitingReadyTap = false
+    /// True from this keyboard's own `/start` until its result is typed. A result nobody here
+    /// asked for (left over from an earlier field, hidden keyboard, lost ack) is acked and dropped,
+    /// never typed into whatever field happens to be focused now.
+    private var takeInFlight = false
     /// True between a tap that found the app cold and the first `/state` that answers:
     /// while it holds, "Opening Whisper…" is shown even though no poll can succeed yet.
     private var bouncePending = false
@@ -78,6 +82,7 @@ final class KeyboardViewController: UIInputViewController {
         visible = false
         stopPolling()
         awaitingReadyTap = false
+        takeInFlight = false
         micButton.render(.idle, level: 0)
     }
 
@@ -226,6 +231,11 @@ final class KeyboardViewController: UIInputViewController {
     private func insertIfNeeded(_ result: BridgeResult) {
         guard !display.insertedIds.contains(result.id) else { return }
         display = KeyboardReducer.markingInserted(result, in: display)
+        guard takeInFlight else {
+            Task { [client] in await client.ack(id: result.id) }
+            return
+        }
+        takeInFlight = false
 
         if let text = KeyboardReducer.textToInsert(result, before: textDocumentProxy.documentContextBeforeInput) {
             textDocumentProxy.insertText(text)
@@ -360,6 +370,7 @@ final class KeyboardViewController: UIInputViewController {
             // Busy: a tap here asks the app for the next take as soon as this one lands.
             Task { [weak self] in
                 guard let self else { return }
+                self.takeInFlight = true
                 await self.apply(answer: await self.client.start())
             }
         case .opening:
@@ -391,6 +402,7 @@ final class KeyboardViewController: UIInputViewController {
                     return
                 }
                 self.awaitingReadyTap = false
+                self.takeInFlight = true
                 await self.apply(answer: await self.client.start())
             case .noAnswer:
                 self.openHostApp()
