@@ -16,7 +16,14 @@ targets:
   Whisper:
     type: application
     platform: iOS
-    sources: [App]
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: com.game.whisper
+            CFBundleURLSchemes: [whisperspike]
+        UIBackgroundModes: [audio]
     dependencies:
       - package: WhisperCore
       - target: WhisperKeyboard
@@ -36,7 +43,7 @@ targets:
   WhisperKeyboard:
     type: app-extension
     platform: iOS
-    sources: [KeyboardSpike]
+    sources: [KeyboardSpike, Shared]
     info:
       path: KeyboardSpike/Info.plist
       properties:
@@ -49,6 +56,8 @@ targets:
             PrefersRightToLeft: false
             PrimaryLanguage: en-US
             RequestsOpenAccess: true
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.game.whisper.keyboard

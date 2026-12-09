@@ -9,15 +9,21 @@ struct WhisperApp: App {
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-            if KeyboardSpikeView.requested {
-                KeyboardSpikeView()
-            } else {
+            Group {
+                #if DEBUG
+                if KeyboardSpikeView.requested {
+                    KeyboardSpikeView()
+                } else {
+                    MainView(model: model)
+                }
+                #else
                 MainView(model: model)
+                #endif
             }
-            #else
-            MainView(model: model)
-            #endif
+            // SPIKE 2: the keyboard bounces here to open the mic.
+            .onOpenURL { url in
+                if url.scheme == SpikeShared.scheme { SpikeSession.shared.start() }
+            }
         }
     }
 }
