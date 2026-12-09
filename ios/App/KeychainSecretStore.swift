@@ -20,6 +20,8 @@ protocol SecretStoring: Sendable {
 /// - Values are moved as `Data` and never printed, logged or put in an error.
 struct KeychainSecretStore: SecretStoring {
     static let service = "com.game.whisper"
+    /// OSStatus of the last failed write, so Settings can show a code (never the value).
+    nonisolated(unsafe) static var lastFailureStatus: OSStatus = 0
 
     func get(_ name: String) -> String? {
         let query: [String: Any] = [
@@ -61,12 +63,17 @@ struct KeychainSecretStore: SecretStoring {
         if updateStatus == errSecSuccess {
             return true
         }
-        guard updateStatus == errSecItemNotFound else { return false }
+        guard updateStatus == errSecItemNotFound else {
+            Self.lastFailureStatus = updateStatus
+            return false
+        }
 
         var addQuery = query
         addQuery[kSecValueData as String] = data
         addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        return SecItemAdd(addQuery as CFDictionary, nil) == errSecSuccess
+        let addStatus = SecItemAdd(addQuery as CFDictionary, nil)
+        if addStatus != errSecSuccess { Self.lastFailureStatus = addStatus }
+        return addStatus == errSecSuccess
     }
 
     @discardableResult
@@ -113,5 +120,35 @@ struct DevKeyFileStore: SecretStoring {
 
     @discardableResult
     func clear(_ name: String) -> Bool { false }
+}
+#endif
+
+#if DEBUG
+extension KeychainSecretStore {
+    /// `-keychain-selftest`: write, read and delete a dummy item and report each OSStatus.
+    static func selfTest() -> String {
+        let store = KeychainSecretStore()
+        let name = "selftest.apiKey"
+        let q: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: name,
+        ]
+        _ = SecItemDelete(q as CFDictionary)
+        let upd = SecItemUpdate(q as CFDictionary, [kSecValueData as String: Data("x".utf8)] as CFDictionary)
+        var add = q
+        add[kSecValueData as String] = Data("abc".utf8)
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        let addStatus = SecItemAdd(add as CFDictionary, nil)
+        var item: CFTypeRef?
+        var get = q
+        get[kSecReturnData as String] = true
+        get[kSecMatchLimit as String] = kSecMatchLimitOne
+        let getStatus = SecItemCopyMatching(get as CFDictionary, &item)
+        let viaStore = store.set(name, value: "def")
+        let readBack = store.get(name)
+        _ = SecItemDelete(q as CFDictionary)
+        return "KEYCHAIN-SELFTEST update=\(upd) add=\(addStatus) get=\(getStatus) storeSet=\(viaStore) storeGet=\(readBack ?? "nil")"
+    }
 }
 #endif

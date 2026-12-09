@@ -106,14 +106,19 @@ final class KeyboardViewController: UIInputViewController {
         render()
     }
 
-    /// Keyboards have no public way to open their app. Walk the responder chain to UIApplication.
+    /// Keyboards have no public way to open their app. Walk the responder chain to UIApplication
+    /// and call the modern `open:options:completionHandler:` (the old `openURL:` is a no-op now).
     private func openHostApp(_ url: URL) -> String {
         var responder: UIResponder? = self
         while let r = responder {
-            let sel = NSSelectorFromString("openURL:")
+            let sel = NSSelectorFromString("open:options:completionHandler:")
             if String(describing: type(of: r)).contains("UIApplication"), r.responds(to: sel) {
-                r.perform(sel, with: url)
-                return "openURL: sent"
+                typealias Fn = @convention(c) (AnyObject, Selector, URL, [String: Any], ((Bool) -> Void)?) -> Void
+                let fn = unsafeBitCast(r.method(for: sel), to: Fn.self)
+                fn(r, sel, url, [:]) { [weak self] ok in
+                    DispatchQueue.main.async { self?.openResult = "open:options sent, completion ok=\(ok)"; self?.render() }
+                }
+                return "open:options sent (waiting)"
             }
             responder = r.next
         }

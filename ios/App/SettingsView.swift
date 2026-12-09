@@ -91,6 +91,7 @@ struct SettingsView: View {
                 } label: {
                     Text("Save", comment: "Settings: save the API key")
                 }
+                .buttonStyle(.borderless) // two buttons in one Form row: without this a tap fires both
                 .disabled(keyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 Button(role: .destructive) {
@@ -98,6 +99,7 @@ struct SettingsView: View {
                 } label: {
                     Text("Clear", comment: "Settings: remove the saved API key")
                 }
+                .buttonStyle(.borderless)
             }
         } header: {
             Text(String(format: String(localized: "%@ key", comment: "Settings: API key section header, prefixed with the provider name"), MessageText.name(of: model.settings.provider)))
@@ -250,6 +252,7 @@ struct SettingsView: View {
     private var keyStatusText: String {
         if saveFailed {
             return String(localized: "Could not save the key", comment: "Settings: the Keychain refused the key")
+                + " (\(KeychainSecretStore.lastFailureStatus))"
         }
         return keyStatus == .saved
             ? String(localized: "Saved ✓", comment: "Settings: an API key is stored for this provider")

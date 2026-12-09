@@ -20,6 +20,13 @@ struct WhisperApp: App {
                 MainView(model: model)
                 #endif
             }
+            #if DEBUG
+            .onAppear {
+                if ProcessInfo.processInfo.arguments.contains("-keychain-selftest") {
+                    print(KeychainSecretStore.selfTest())
+                }
+            }
+            #endif
             // SPIKE 2: the keyboard bounces here to open the mic.
             .onOpenURL { url in
                 if url.scheme == SpikeShared.scheme { SpikeSession.shared.start() }
