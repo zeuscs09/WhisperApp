@@ -111,7 +111,7 @@ final class KeyboardViewController: UIInputViewController {
     private func openHostApp(_ url: URL) -> String {
         var responder: UIResponder? = self
         while let r = responder {
-            let sel = NSSelectorFromString("open:options:completionHandler:")
+            let sel = NSSelectorFromString("openURL:options:completionHandler:")
             if String(describing: type(of: r)).contains("UIApplication"), r.responds(to: sel) {
                 typealias Fn = @convention(c) (AnyObject, Selector, URL, [String: Any], ((Bool) -> Void)?) -> Void
                 let fn = unsafeBitCast(r.method(for: sel), to: Fn.self)
