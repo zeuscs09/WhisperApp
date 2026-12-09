@@ -6,16 +6,16 @@ import WhisperCore
 /// free. The keyboard extension does not get the app's asset catalog, so the values are
 /// copied here — keep them in step with `Theme.swift` (which wraps the same numbers).
 enum KeyboardTheme {
-    static let surface = dynamic(light: 0xF4F2EA, dark: 0x1C1A17)
-    static let key = dynamic(light: 0xE7E1D4, dark: 0x2F2C27)
+    static let surface = dynamic(light: 0xF2F5F1, dark: 0x161C1A)
+    static let key = dynamic(light: 0xDDE7E1, dark: 0x26302D)
     /// The pressed state of a bottom key (Android's `key_pressed`).
-    static let keyPressed = dynamic(light: 0xD9D1C0, dark: 0x3D3933)
-    static let onKey = dynamic(light: 0x2B2520, dark: 0xEDE8DD)
-    static let primary = dynamic(light: 0xCD6F4D, dark: 0xE08A68)
-    static let onPrimary = dynamic(light: 0xFFFFFF, dark: 0x1C1A17)
-    static let recording = dynamic(light: 0xB4512F, dark: 0xF0A07F)
+    static let keyPressed = dynamic(light: 0xCCDAD2, dark: 0x323E3A)
+    static let onKey = dynamic(light: 0x1F2B27, dark: 0xE3EDE8)
+    static let primary = dynamic(light: 0x0E7C6B, dark: 0x4DBFA8)
+    static let onPrimary = dynamic(light: 0xFFFFFF, dark: 0x10201C)
+    static let recording = dynamic(light: 0xC98A00, dark: 0xFFD166)
     static let errorText = dynamic(light: 0xA3341B, dark: 0xFFB4A1)
-    static let hint = dynamic(light: 0x6B625A, dark: 0xA89F94)
+    static let hint = dynamic(light: 0x5B6B65, dark: 0x9AAAA3)
 
     // Metrics (brief 11). The keyboard sets its own height with a constraint; the 264 pt
     // is what the rows need (status 32 + ring frame 112 + hint 16 + keys 48 + gaps).

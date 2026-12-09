@@ -10,21 +10,21 @@ enum Theme {
     // Markup colours (light / dark).
 
     /// Screen background.
-    static let surface = dynamic(light: 0xF4F2EA, dark: 0x1C1A17)
+    static let surface = dynamic(light: 0xF2F5F1, dark: 0x161C1A)
     /// Cards and raised surfaces.
-    static let key = dynamic(light: 0xE7E1D4, dark: 0x2F2C27)
+    static let key = dynamic(light: 0xDDE7E1, dark: 0x26302D)
     /// Text and icons drawn on `key`.
-    static let onKey = dynamic(light: 0x2B2520, dark: 0xEDE8DD)
+    static let onKey = dynamic(light: 0x1F2B27, dark: 0xE3EDE8)
     /// Accent: the mic button, the level ring.
-    static let primary = dynamic(light: 0xCD6F4D, dark: 0xE08A68)
+    static let primary = dynamic(light: 0x0E7C6B, dark: 0x4DBFA8)
     /// Text and icons drawn on `primary`.
-    static let onPrimary = dynamic(light: 0xFFFFFF, dark: 0x1C1A17)
+    static let onPrimary = dynamic(light: 0xFFFFFF, dark: 0x10201C)
     /// The mic button while the microphone is open.
-    static let recording = dynamic(light: 0xB4512F, dark: 0xF0A07F)
+    static let recording = dynamic(light: 0xC98A00, dark: 0xFFD166)
     /// Error and message text.
     static let errorText = dynamic(light: 0xA3341B, dark: 0xFFB4A1)
     /// Secondary text: hints, captions, the idle waveform.
-    static let hint = dynamic(light: 0x6B625A, dark: 0xA89F94)
+    static let hint = dynamic(light: 0x5B6B65, dark: 0x9AAAA3)
 
     // Metrics.
 

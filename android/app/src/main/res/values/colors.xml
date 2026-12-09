@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Material-3-style colour tokens, light. values-night/colors.xml has the dark twins. -->
 <resources>
-    <color name="surface">#FFF4F2EA</color>
-    <color name="key">#FFE7E1D4</color>
-    <color name="key_pressed">#FFD9D1C0</color>
-    <color name="on_key">#FF2B2520</color>
-    <color name="primary">#FFCD6F4D</color>
+    <color name="surface">#FFF2F5F1</color>
+    <color name="key">#FFDDE7E1</color>
+    <color name="key_pressed">#FFCCDAD2</color>
+    <color name="on_key">#FF1F2B27</color>
+    <color name="primary">#FF0E7C6B</color>
     <color name="on_primary">#FFFFFFFF</color>
-    <color name="recording">#FFB4512F</color>
+    <color name="recording">#FFC98A00</color>
     <color name="error_text">#FFA3341B</color>
-    <color name="hint_text">#FF6B625A</color>
+    <color name="hint_text">#FF5B6B65</color>
 
     <!-- Ripple colour on key press (25% of on_key). -->
-    <color name="key_ripple">#402B2520</color>
+    <color name="key_ripple">#401F2B27</color>
 </resources>
