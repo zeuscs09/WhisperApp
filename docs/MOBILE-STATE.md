@@ -93,3 +93,10 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 - Decision for v2: Wispr "Flow session" pattern: keyboard mic → open the app (URL / `extensionContext.open` is not available to
   keyboards: use the responder-chain `openURL` workaround or have the user tap) → app records (audio background mode) →
   app writes transcript to App Group / shared store → keyboard inserts it. Open question: free Apple ID + App Group.
+- 9 Dec spike 2 on the iPad (free Apple ID): PROVEN loop = keyboard mic → responder-chain `openURL:options:completionHandler:`
+  (the old `openURL:` is a no-op) opens the app via URL scheme → app starts AVAudioEngine (UIBackgroundModes audio) and keeps
+  running in the background (mic age 82 s+ while the user was in another app) → app serves state on 127.0.0.1 (free Apple ID
+  has NO App Groups: profile mismatch; localhost worked with Full Access) → keyboard polls and `insertText` puts the app's
+  text in the host field ("ทดสอบจากแอป #1 (mic เปิดมา 5 วิ)" seen by the owner).
+  Open: mic peak showed -120 dB (digital zero) while backgrounded — unclear if silence or a bug (spike now prints frames/fmt);
+  how long iOS keeps the app alive; auto-return to the host app (owner swipes back by hand now); App Group/paid account for v2.
