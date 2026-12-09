@@ -12,6 +12,7 @@ final class SpikeSession {
     private var timer: Timer?
     private var started = Date()
     nonisolated(unsafe) private var peak: Float = 0
+    nonisolated(unsafe) private var frames = 0
     private var served = 0
     private var listener: NWListener?
     nonisolated(unsafe) private var state: [String: Any] = [:]
@@ -29,10 +30,15 @@ final class SpikeSession {
         let input = e.inputNode
         let fmt = input.outputFormat(forBus: 0)
         input.installTap(onBus: 0, bufferSize: 2048, format: fmt) { [weak self] buf, _ in
-            guard let ch = buf.floatChannelData?[0] else { return }
             var m: Float = 0
-            for i in 0..<Int(buf.frameLength) { m = max(m, abs(ch[i])) }
+            let n = Int(buf.frameLength)
+            if let ch = buf.floatChannelData?[0] {
+                for i in 0..<n { m = max(m, abs(ch[i])) }
+            } else if let ch = buf.int16ChannelData?[0] {
+                for i in 0..<n { m = max(m, abs(Float(ch[i])) / 32768) }
+            }
             self?.peak = max(self?.peak ?? 0, m)
+            self?.frames += n
         }
         do { try e.start() } catch { note("engine ERR \((error as NSError).code)"); return }
         engine = e
@@ -47,6 +53,8 @@ final class SpikeSession {
         let age = Int(Date().timeIntervalSince(started))
         state["heartbeat"] = Date().timeIntervalSince1970
         state["age"] = age
+        state["frames"] = frames
+        state["fmt"] = engine.map { "\(Int($0.inputNode.outputFormat(forBus: 0).sampleRate))Hz ch\($0.inputNode.outputFormat(forBus: 0).channelCount)" } ?? "-"
         state["peakDb"] = Int(20 * log10(max(peak, 0.000_001)))
         peak = 0
         if requestPending {

@@ -61,7 +61,7 @@ final class KeyboardViewController: UIInputViewController {
         return Date().timeIntervalSince1970 - hb
     }
 
-    private func fetch(_ url: URL) {
+    private func fetch(_ url: URL, then: ((Bool) -> Void)? = nil) {
         var req = URLRequest(url: url)
         req.timeoutInterval = 1.5
         req.cachePolicy = .reloadIgnoringLocalCacheData
@@ -74,6 +74,7 @@ final class KeyboardViewController: UIInputViewController {
                     self.state = nil; self.fetchError = "ERR \((err as NSError?)?.code ?? 0)"
                 }
                 self.render()
+                then?(self.state != nil)
             }
         }.resume()
     }
@@ -84,7 +85,7 @@ final class KeyboardViewController: UIInputViewController {
         let hb = heartbeatAge.map { String(format: "%.1fs ago", $0) } ?? "none"
         status.text = """
         fullAccess=\(hasFullAccess) localhost=\(fetchError)
-        app heartbeat: \(hb)  mic age: \(state?["age"] ?? "-")s  peak: \(state?["peakDb"] ?? "-") dB
+        app heartbeat: \(hb)  mic age: \(state?["age"] ?? "-")s  peak: \(state?["peakDb"] ?? "-") dB  frames: \(state?["frames"] ?? "-") \(state?["fmt"] ?? "")
         app note: \(state?["note"] as? String ?? "-")
         open app: \(openResult)
         """
@@ -97,13 +98,16 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func micTapped() {
-        // Warm session (heartbeat fresh): no bounce needed, the app answers by itself.
-        if let age = heartbeatAge, age < 3 {
-            openResult = "skipped (app warm)"; fetch(SpikeShared.requestURL); return
+        // Ask the app right now (do not trust an older poll): warm = it answers, no bounce.
+        fetch(SpikeShared.requestURL) { [weak self] alive in
+            guard let self else { return }
+            if alive, let age = self.heartbeatAge, age < 3 {
+                self.openResult = "app warm: no bounce"; self.render(); return
+            }
+            guard let url = URL(string: "\(SpikeShared.scheme)://record") else { return }
+            self.openResult = self.openHostApp(url)
+            self.render()
         }
-        guard let url = URL(string: "\(SpikeShared.scheme)://record") else { return }
-        openResult = openHostApp(url)
-        render()
     }
 
     /// Keyboards have no public way to open their app. Walk the responder chain to UIApplication
