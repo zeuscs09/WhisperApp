@@ -61,7 +61,7 @@ final class KeyboardViewController: UIInputViewController {
         parts.append("perm=\(Self.permissionName())")
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.record, mode: .default)
+            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers])
             try session.setActive(true)
             parts.append("session=ok")
         } catch {
@@ -77,9 +77,11 @@ final class KeyboardViewController: UIInputViewController {
         do {
             let rec = try AVAudioRecorder(url: url, settings: settings)
             rec.isMeteringEnabled = true
+            rec.prepareToRecord()
             let started = rec.record()
             parts.append("record=\(started)")
             recorder = rec
+            if !started { parts.append(engineProbe()) }
         } catch {
             parts.append("recorder=ERR(\((error as NSError).code))")
             finish(parts, recorded: false)
@@ -119,6 +121,25 @@ final class KeyboardViewController: UIInputViewController {
                 self.textDocumentProxy.insertText(line)
             }
         }.resume()
+    }
+
+    /// Second method: AVAudioEngine input tap, with the error code if it fails.
+    private func engineProbe() -> String {
+        let engine = AVAudioEngine()
+        var frames = 0
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buf, _ in frames += Int(buf.frameLength) }
+        do {
+            try engine.start()
+            Thread.sleep(forTimeInterval: 0.5)
+            let n = frames
+            engine.stop()
+            input.removeTap(onBus: 0)
+            return "engine=ok frames=\(n) sr=\(Int(format.sampleRate))"
+        } catch {
+            return "engine=ERR(\((error as NSError).code))"
+        }
     }
 
     private static func permissionName() -> String {

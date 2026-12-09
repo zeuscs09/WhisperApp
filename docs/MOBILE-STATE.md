@@ -82,3 +82,14 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 | 05 Gemini STT | 1; 320 s | provider switch, per-provider key/model, request mirrors Mac, billing→Quota, provider name in messages; 104/104 tests; 3/3 lead mutants killed | test used `\f` (not a Kotlin escape) → unit-test compile failed; lead fixed (`\u000C`) |
 | 04 UI | 1; 200 s | layout met every measured target (52 dp keys, equal gaps, 96 dp centred mic), light/dark tokens, icons, waveform, settings cards | mic icon too small; settings scrolled under status bar (`clipToPadding=false`) |
 | 01 skeleton | 3 (01 + fix 02 + fix 03); 400+160+100 s | 43 files/3.3k lines in 400 s, $0.03; build files right; all code compiles first try; good NOTES/QUESTIONS; 2 of 3 named mutations bite | 12/15 controller tests wrong (clock never advanced) though it said it checked them; quota check on 2xx (lead's ambiguous spec); Save key can crash; round 2 tests still wrong (coroutines-test virtual time) until given the exact cause+recipe. Pattern: prod code accurate, tests it cannot run are its weak spot |
+
+## 9 Dec: keyboard spike on a REAL iPad Air 5 (iPadOS 27.2.1, free Apple ID, team in Xcode)
+- Build/sign: `xcodebuild ... -destination id=<UDID> -allowProvisioningUpdates DEVELOPMENT_TEAM=2698T6WAPL` then
+  `xcrun devicectl device install app`. Owner must Trust the developer (needs internet, VPN off) and add the keyboard.
+- PrimaryLanguage th-TH made iPadOS hide the keyboard in the globe menu (merged with system Thai) → use en-US.
+- Result with Full Access ON, mic permission granted: AVAudioSession(.playAndRecord) activates, but
+  `AVAudioRecorder.record()` = false (0 bytes) and `AVAudioEngine.start()` fails with error 2003329396 ('what').
+  insertText works, HTTPS works (needs Full Access). => IN-PLACE RECORDING IS BLOCKED in the keyboard extension.
+- Decision for v2: Wispr "Flow session" pattern: keyboard mic → open the app (URL / `extensionContext.open` is not available to
+  keyboards: use the responder-chain `openURL` workaround or have the user tap) → app records (audio background mode) →
+  app writes transcript to App Group / shared store → keyboard inserts it. Open question: free Apple ID + App Group.

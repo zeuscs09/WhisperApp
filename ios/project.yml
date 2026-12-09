@@ -47,7 +47,7 @@ targets:
           NSExtensionAttributes:
             IsASCIICapable: false
             PrefersRightToLeft: false
-            PrimaryLanguage: th-TH
+            PrimaryLanguage: en-US
             RequestsOpenAccess: true
     settings:
       base:
