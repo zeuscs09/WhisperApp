@@ -106,3 +106,7 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
   Pi: 1 round, ~$0.18, 96 Swift tests (37 new, 27/27 mutants killed by Pi's own run), could not build.
   Open: hold-to-talk option (owner asked; options 1 hybrid tap/hold, 2 hold only, 3 keep tap), idle/background lifetime (5, 10 min),
   copy "Hold nothing: tap, speak, tap." under the mic is odd, auto-return to the host app impossible (swipe back by hand).
+
+## Brief 12 — Android tap to talk (2026-12-11)
+- whisper-pi, 2 rounds: round 1 left 5/121 tests failing (not run before reporting) and cancelled the take on field switch (onFinishInput, lead removed). Round 2 fixed the tests (test file only).
+- Lead verified: 121/121 pass, assembleDebug OK. NOT yet installed or tried on a phone.

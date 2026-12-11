@@ -6,14 +6,17 @@
     <!-- Keyboard keys: icon content descriptions (no text labels on keys) -->
     <string name="cd_switch_keyboard">Switch keyboard</string>
     <string name="cd_mic">Microphone</string>
+    <!-- The mic button's action, announced by TalkBack (brief 12) -->
+    <string name="cd_mic_start">Start dictation</string>
+    <string name="cd_mic_stop">Stop dictation</string>
     <string name="cd_space">Space</string>
     <string name="cd_delete">Delete</string>
     <string name="cd_enter">Enter</string>
     <string name="cd_settings">Settings</string>
 
     <!-- Keyboard hints under the mic -->
-    <string name="hint_hold_to_talk">Hold to talk</string>
-    <string name="hint_release_to_send">Release to send</string>
+    <string name="hint_tap_to_talk">Tap to talk</string>
+    <string name="hint_tap_to_stop">Tap to stop</string>
 
     <!-- Status line: STT failures (spec 2.4) -->
     <string name="status_missing_key">Add your %1$s key in Settings</string>
@@ -42,7 +45,7 @@
 
     <!-- Settings screen -->
     <string name="settings_title">Whisper</string>
-    <string name="settings_subtitle">Hold the MIC key on the Whisper keyboard, speak, release. The text lands in the field you are typing in.</string>
+    <string name="settings_subtitle">Tap the MIC key on the Whisper keyboard, speak, tap again. The text lands in the field you are typing in.</string>
     <string name="settings_allow_mic">Allow microphone</string>
     <string name="settings_mic_granted">Microphone allowed</string>
     <string name="settings_enable_keyboard">Enable Whisper keyboard</string>

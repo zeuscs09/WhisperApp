@@ -65,6 +65,29 @@ class DictationControllerTest {
         }
     }
 
+    /**
+     * An STT client that suspends until the test calls [release]. With an immediately
+     * returning client the controller's whole `Transcribing → Inserting → Idle` chain
+     * runs inside one `runCurrent()`, so a test could never stand inside "transcribing"
+     * to tap there (NOTES.md, brief 09 timing rule 2). The request counts as a call the
+     * moment [transcribe] starts.
+     */
+    private class HoldingStt : SttClient {
+        var calls: Int = 0
+        private var waiter: kotlinx.coroutines.CompletableDeferred<SttResult>? = null
+
+        override suspend fun transcribe(wav: ByteArray, language: Language): SttResult {
+            calls++
+            val deferred = kotlinx.coroutines.CompletableDeferred<SttResult>()
+            waiter = deferred
+            return deferred.await()
+        }
+
+        fun release(result: SttResult) {
+            waiter?.complete(result)
+        }
+    }
+
     private class FakeCleanup(var output: String? = null, var throwIt: Boolean = false) : CleanupClient {
         var calls: Int = 0
         override suspend fun clean(text: String, language: Language): String? {
@@ -116,19 +139,19 @@ class DictationControllerTest {
     )
 
     /**
-     * Press, hold past the 300 ms minimum, release. Every test that expects a
-     * transcription must go through here: the production controller discards a take
-     * shorter than [DictationController.MIN_RECORDING_MS], so a fake clock that never
-     * moves would silently exercise the discard path instead.
+     * Tap to start, let [holdMs] pass, tap to stop (brief 12: one gesture, two taps).
+     * Every test that expects a transcription must go through here: the production
+     * controller discards a take shorter than [DictationController.MIN_RECORDING_MS], so
+     * a fake clock that never moves would silently exercise the discard path instead.
      */
     private fun dictate(
         subject: DictationController,
         clock: FakeClock,
         holdMs: Long = 1_000L
     ) {
-        subject.onMicDown()
+        subject.onMicTap()
         clock.current += holdMs
-        subject.onMicUp()
+        subject.onMicTap()
     }
 
     /**
@@ -164,15 +187,15 @@ class DictationControllerTest {
 
         val seen = recordStates(subject)
 
-        subject.onMicDown()
+        subject.onMicTap()
         assertEquals(
-            "after mic down",
+            "after the first tap",
             listOf("Idle", "Recording"),
             seen.sequence()
         )
 
         clock.current += 1_000L
-        subject.onMicUp()
+        subject.onMicTap()
 
         // Drain with bounded runCurrent() steps instead of advanceUntilIdle() (which
         // would skip virtual time). Advance only until the sink has the text, so the
@@ -392,7 +415,7 @@ class DictationControllerTest {
         val recorder = FakeRecorder(available = false)
         val subject = controller(recorder, FakeStt(), null, FakeSink(), clock, this, dispatcher)
 
-        subject.onMicDown()
+        subject.onMicTap()
         runCurrent()
 
         val state = subject.state.value
@@ -530,27 +553,33 @@ class DictationControllerTest {
         val sink = FakeSink()
         val subject = controller(recorder, stt, null, sink, clock, this, dispatcher)
 
-        subject.onMicDown()
+        subject.onMicTap()
         assertTrue(subject.state.value is DictationState.Recording)
 
         // The recorder reports it hit the cap; the level-poll loop must notice on its
         // next 60 ms tick.
         recorder.elapsedMs = 1_000L
+        // A real 300 ms wait moves the app clock with it; the fake clock must too, or
+        // `finishRecording` (which reads `clock.nowMs() - recordingStartedAtMs` to apply
+        // the 300 ms minimum) could never see a long take. (The cap path itself skips
+        // that check, but the clock must match reality for the *next* take's rules.)
+        clock.current += 300L
         advanceTimeBy(DictationController.MIN_RECORDING_MS) // one poll tick, well under 4 s
         runCurrent()
 
         assertEquals(1, stt.calls)
         assertEquals(listOf("long take"), sink.inserted)
         assertEquals(1, recorder.stopCalls)
+        assertEquals("the cap ends the take by itself, no tap needed", DictationState.Idle, subject.state.value)
 
-        // The finger is still on the key; the real ACTION_UP must change nothing.
-        subject.onMicUp()
+        // The owner taps after the cap already ended the take. The tap is NOT "stop"
+        // (nothing is recording) and must not disturb the delivered transcript: it just
+        // starts the next take, exactly like a tap on an idle keyboard (brief 12).
+        subject.onMicTap()
         runCurrent()
-
-        assertEquals(1, stt.calls)
-        assertEquals(listOf("long take"), sink.inserted)
-        assertEquals(1, recorder.stopCalls)
-        assertEquals(DictationState.Idle, subject.state.value)
+        assertTrue("a tap on an idle controller starts a new take", subject.state.value is DictationState.Recording)
+        assertEquals("the first transcript stays typed once", listOf("long take"), sink.inserted)
+        assertEquals("no second client call", 1, stt.calls)
     }
 
     @Test
@@ -561,17 +590,213 @@ class DictationControllerTest {
         val stt = FakeStt(SttResult.Text("hi"))
         val subject = controller(recorder, stt, null, FakeSink(), clock, this, dispatcher)
 
-        subject.onMicDown()
+        subject.onMicTap()
         recorder.elapsedMs = 999L
+        clock.current += 500L // a real wait moves the app clock with the poll ticks
         advanceTimeBy(500L) // several poll ticks
         runCurrent()
 
         assertEquals(0, stt.calls)
         assertTrue(subject.state.value is DictationState.Recording)
 
+        // `dictate` taps to stop; it moves the fake clock by `holdMs`. The recorder is
+        // still at 999 ms elapsed, so the cap has not fired and the tap stops it.
         dictate(subject, clock, holdMs = 1_000L)
         runCurrent()
         assertEquals(1, stt.calls)
+    }
+
+    // ---- Brief 12: tap to talk, tap to stop ------------------------------
+
+    @Test
+    fun `a tap starts recording and the second tap stops it and transcribes`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val recorder = FakeRecorder()
+        val stt = FakeStt(SttResult.Text("tap tap"))
+        val sink = FakeSink()
+        val subject = controller(recorder, stt, null, sink, clock, this, dispatcher)
+        sink.stateProvider = { subject.state.value }
+
+        subject.onMicTap()
+        assertEquals(DictationState.Recording(0f), subject.state.value)
+        assertEquals(true, recorder.started)
+        assertEquals(0, recorder.stopCalls)
+
+        clock.current += 1_000L
+        subject.onMicTap()
+
+        var guard = 0
+        while (sink.inserted.isEmpty() && guard < 10) {
+            runCurrent()
+            guard++
+        }
+        runCurrent()
+
+        assertEquals(1, recorder.stopCalls)
+        assertEquals(1, stt.calls)
+        assertEquals(listOf("tap tap"), sink.inserted)
+        assertEquals(DictationState.Idle, subject.state.value)
+    }
+
+    @Test
+    fun `a tap while transcribing is ignored`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val recorder = FakeRecorder()
+        // The client holds the request open until the test releases it, so the controller
+        // is provably mid-transcription when the taps arrive (see NOTES.md: with a client
+        // that returns without suspending, the drain runs the whole chain in one step).
+        val stt = HoldingStt()
+        val sink = FakeSink()
+        val subject = controller(recorder, stt, null, sink, clock, this, dispatcher)
+
+        subject.onMicTap()
+        clock.current += 1_000L
+        subject.onMicTap()
+
+        runCurrent()
+        assertEquals("the take must be with the provider now", DictationState.Transcribing, subject.state.value)
+
+        // Tap while Transcribing: ignored — no new take, no cancellation.
+        subject.onMicTap()
+        subject.onMicTap()
+        runCurrent()
+
+        assertEquals(DictationState.Transcribing, subject.state.value)
+        assertEquals("one transcription, never a second take", 1, stt.calls)
+        assertEquals("the mic was not reopened", 1, recorder.stopCalls)
+
+        stt.release(SttResult.Text("once"))
+        var guard = 0
+        while (sink.inserted.isEmpty() && guard < 10) {
+            runCurrent()
+            guard++
+        }
+        runCurrent()
+
+        assertEquals(1, stt.calls)
+        assertEquals(listOf("once"), sink.inserted)
+        assertEquals(DictationState.Idle, subject.state.value)
+    }
+
+    @Test
+    fun `cancel recording stops the recorder, never calls stt and ends idle`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val recorder = FakeRecorder()
+        val stt = FakeStt(SttResult.Text("never"))
+        val sink = FakeSink()
+        val subject = controller(recorder, stt, null, sink, clock, this, dispatcher)
+
+        subject.onMicTap()
+        clock.current += 1_000L
+        assertTrue(subject.state.value is DictationState.Recording)
+
+        subject.cancelRecording()
+        assertEquals(DictationState.Idle, subject.state.value)
+        assertEquals("the recorder must be stopped (the mic closes)", 1, recorder.stopCalls)
+
+        // Nothing runs afterwards: no transcription, nothing inserted, and the level
+        // job is gone (a cancelled take must not keep publishing Recording levels).
+        // `runCurrent()` and not `advanceUntilIdle()`: if the take were (wrongly) still
+        // open, advancing time would run it into the 120 s cap, transcribe, and the
+        // `stt.calls == 0` assertion would never be reached.
+        runCurrent()
+        assertEquals(0, stt.calls)
+        assertTrue(sink.inserted.isEmpty())
+        assertTrue(
+            "the level job must not republish Recording after a cancel, got ${subject.state.value}",
+            subject.state.value is DictationState.Idle
+        )
+    }
+
+    @Test
+    fun `cancel recording during a transcription does not cancel the in-flight result`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val recorder = FakeRecorder()
+        val stt = HoldingStt()
+        val sink = FakeSink()
+        val subject = controller(recorder, stt, null, sink, clock, this, dispatcher)
+
+        subject.onMicTap()
+        clock.current += 1_000L
+        subject.onMicTap()
+        runCurrent()
+        assertEquals("the take must be with the provider now", DictationState.Transcribing, subject.state.value)
+
+        // The take is already with the provider: cancelRecording must not throw that
+        // transcription away (only a Recording take can be cancelled).
+        subject.cancelRecording()
+        runCurrent()
+
+        assertEquals("cancelling must not end a transcription", DictationState.Transcribing, subject.state.value)
+
+        stt.release(SttResult.Text("kept"))
+        var guard = 0
+        while (sink.inserted.isEmpty() && guard < 10) {
+            runCurrent()
+            guard++
+        }
+        runCurrent()
+
+        assertEquals(1, stt.calls)
+        assertEquals(listOf("kept"), sink.inserted)
+        assertEquals(DictationState.Idle, subject.state.value)
+    }
+
+    @Test
+    fun `cancel recording when idle does nothing`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val recorder = FakeRecorder()
+        val subject = controller(recorder, FakeStt(), null, FakeSink(), FakeClock(0L), this, dispatcher)
+
+        subject.cancelRecording()
+        subject.cancelRecording()
+        runCurrent()
+
+        assertEquals("idle cancel must not touch the recorder", 0, recorder.stopCalls)
+        assertEquals(DictationState.Idle, subject.state.value)
+    }
+
+    @Test
+    fun `a tap after the cap does not break the transcription`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val clock = FakeClock(0L)
+        val recorder = FakeRecorder(maxDurationMs = 1_000L)
+        val stt = HoldingStt()
+        val sink = FakeSink()
+        val subject = controller(recorder, stt, null, sink, clock, this, dispatcher)
+
+        subject.onMicTap()
+        recorder.elapsedMs = 1_000L
+        clock.current += DictationController.MIN_RECORDING_MS
+        advanceTimeBy(DictationController.MIN_RECORDING_MS)
+        runCurrent()
+        // The cap stopped and sent the take, and the client now holds it open.
+        assertEquals(1, stt.calls)
+        assertEquals(DictationState.Transcribing, subject.state.value)
+
+        // Tap while the capped take is transcribing: ignored, no second take and no
+        // second client call; the transcript still lands exactly once.
+        subject.onMicTap()
+        runCurrent()
+        assertEquals(1, stt.calls)
+        assertEquals(1, recorder.stopCalls)
+
+        stt.release(SttResult.Text("capped"))
+        var guard = 0
+        while (sink.inserted.isEmpty() && guard < 10) {
+            runCurrent()
+            guard++
+        }
+        runCurrent()
+
+        assertEquals(1, stt.calls)
+        assertEquals(listOf("capped"), sink.inserted)
+        assertEquals(1, recorder.stopCalls)
+        assertEquals(DictationState.Idle, subject.state.value)
     }
 
     // ---- Pure helper ------------------------------------------------------

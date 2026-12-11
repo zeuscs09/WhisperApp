@@ -6,7 +6,7 @@ Branches: `mobile/android` (Android keyboard), `mobile/ios` (iOS app + keyboard;
 ## Android
 1. Needs: Android Studio (or JDK 17 + Android SDK 35), a phone with USB debugging on.
 2. `git checkout mobile/android && cd android && ./gradlew assembleDebug`, then `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
-3. Open the Whisper app: allow the microphone, enable the keyboard, paste your API key, pick the keyboard in any text field. Hold the mic to talk.
+3. Open the Whisper app: allow the microphone, enable the keyboard, paste your API key, pick the keyboard in any text field. Tap the mic, speak, tap again to send.
 
 ## iPhone / iPad
 1. Needs: a Mac with Xcode, `brew install xcodegen`, a free Apple ID added in Xcode → Settings → Accounts, the device in Developer Mode.

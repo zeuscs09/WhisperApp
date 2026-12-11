@@ -46,10 +46,13 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * The keyboard (spec 2.2/2.3, brief 04). Inflates [R.layout.keyboard]: a status
- * row (waveform / spinner / message), a 96dp hold-to-talk mic with a level ring,
- * a hint line and a bottom row of icon keys. All dictation logic lives in
- * [DictationController].
+ * The keyboard (spec 2.2/2.3, brief 04; tap to talk since brief 12). Inflates
+ * [R.layout.keyboard]: a status row (waveform / spinner / message), a 96dp mic with a
+ * level ring (one tap starts, the next tap stops and sends), a hint line and a bottom
+ * row of icon keys. All dictation logic lives in [DictationController].
+ *
+ * The microphone never stays open while the keyboard is hidden: [onWindowHidden]
+ * and [onDestroy] drop a take in flight.
  */
 class WhisperImeService : InputMethodService() {
 
@@ -155,8 +158,24 @@ class WhisperImeService : InputMethodService() {
         lastEditorInfo = null
     }
 
+    /**
+     * The keyboard window went away (the owner switched apps or touched the
+     * microphone elsewhere). Its view may be thrown away, so a take still running
+     * here would keep the mic open with no way to stop it — drop it (brief 12).
+     *
+     * A *field* switch while the keyboard stays visible does not come through here;
+     * that keeps the old behaviour (the take runs on; a result that arrives after the
+     * switch is offered as "Tap to paste" by [DictationController.onFieldChanged]).
+     */
+    override fun onWindowHidden() {
+        controller.cancelRecording()
+        super.onWindowHidden()
+    }
+
     override fun onDestroy() {
         cancelRepeat()
+        // Stop any take before the scope dies, so the recorder releases the mic.
+        controller.cancelRecording()
         scope.cancel()
         recorder.stop()
         keyboardView = null
@@ -173,31 +192,28 @@ class WhisperImeService : InputMethodService() {
 
     // ---- Key wiring -------------------------------------------------------
 
+    /**
+     * The mic: one tap starts a take, the next one stops and sends it (brief 12).
+     * A click listener (not a touch listener) so TalkBack's "double-tap to activate"
+     * and switch access go through the same path; the haptic fires on every tap.
+     * The permission check and the "open Settings" offer are unchanged.
+     */
     private fun wireMic(mic: ImageButton) {
-        mic.setOnTouchListener { view, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                    if (!hasMicPermission()) {
-                        controller.onMicPermissionMissing()
-                        showSettings()
-                    } else {
-                        statusWaveform?.clearLevels()
-                        controller.onMicDown()
-                    }
-                    true
-                }
-                MotionEvent.ACTION_UP -> {
-                    controller.onMicUp()
-                    view.performClick()
-                    true
-                }
-                MotionEvent.ACTION_CANCEL -> {
-                    controller.onMicUp()
-                    true
-                }
-                else -> false
+        // Keep the click listener accessible to TalkBack: the action is announced from
+        // the content description, which the state rendering keeps in step.
+        mic.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            if (!hasMicPermission()) {
+                controller.onMicPermissionMissing()
+                showSettings()
+                return@setOnClickListener
             }
+            // A new take starts from an empty level history; the state render pushes
+            // the levels of the take in progress.
+            if (controller.state.value !is DictationState.Recording) {
+                statusWaveform?.clearLevels()
+            }
+            controller.onMicTap()
         }
     }
 
@@ -320,8 +336,9 @@ class WhisperImeService : InputMethodService() {
             is DictationState.Idle, is DictationState.Inserting -> {
                 setMicIdle(mic, ring)
                 hint.visibility = View.VISIBLE
-                hint.setText(R.string.hint_hold_to_talk)
+                hint.setText(R.string.hint_tap_to_talk)
                 hint.setTextColor(ContextCompat.getColor(this, R.color.hint_text))
+                setMicAction(mic, R.string.cd_mic_start)
             }
 
             is DictationState.Recording -> {
@@ -329,8 +346,9 @@ class WhisperImeService : InputMethodService() {
                 waveform.visibility = View.VISIBLE
                 waveform.pushLevel(state.level)
                 hint.visibility = View.VISIBLE
-                hint.setText(R.string.hint_release_to_send)
+                hint.setText(R.string.hint_tap_to_stop)
                 hint.setTextColor(ContextCompat.getColor(this, R.color.primary))
+                setMicAction(mic, R.string.cd_mic_stop)
             }
 
             is DictationState.Transcribing -> {
@@ -355,10 +373,20 @@ class WhisperImeService : InputMethodService() {
                 message.setTextColor(ContextCompat.getColor(this, R.color.error_text))
                 message.setOnClickListener { handleMessageTap(state) }
                 hint.visibility = View.VISIBLE
-                hint.setText(R.string.hint_hold_to_talk)
+                hint.setText(R.string.hint_tap_to_talk)
                 hint.setTextColor(ContextCompat.getColor(this, R.color.hint_text))
+                setMicAction(mic, R.string.cd_mic_start)
             }
         }
+    }
+
+    /**
+     * What a tap on the mic does right now, in words, for TalkBack ("Start dictation" /
+     * "Stop dictation"). It replaces the layout's plain `cd_mic` label, so the strings
+     * name the action rather than the icon.
+     */
+    private fun setMicAction(mic: ImageButton, labelRes: Int) {
+        mic.contentDescription = getString(labelRes)
     }
 
     /** Gear alpha: 70% normally, 40% and non-clickable while dictating. */

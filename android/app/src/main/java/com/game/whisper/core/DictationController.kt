@@ -54,7 +54,23 @@ class DictationController(
 
     // ---- Public API -------------------------------------------------------
 
-    fun onMicDown() {
+    /**
+     * One tap: idle/message → start recording; recording → stop and transcribe;
+     * transcribing/cleaning → ignored (brief 12 replaced the old down/up pair with
+     * this single action, so the same gesture that opens the mic also sends it).
+     */
+    fun onMicTap() {
+        when (_state.value) {
+            is DictationState.Recording -> {
+                finishRecording(applyMinimumDuration = true)
+            }
+            is DictationState.Transcribing, is DictationState.Cleaning -> Unit
+            is DictationState.Idle, is DictationState.Message, is DictationState.Inserting ->
+                startRecording()
+        }
+    }
+
+    private fun startRecording() {
         val current = _state.value
         if (current is DictationState.Recording || current is DictationState.Transcribing ||
             current is DictationState.Cleaning
@@ -85,8 +101,8 @@ class DictationController(
                 delay(LEVEL_POLL_MS)
 
                 // Spec 2.5: at the capture cap, stop and transcribe right away even
-                // though the finger is still on the key. The later ACTION_UP then
-                // finds the state no longer Recording and does nothing.
+                // though the owner may tap again. The later tap then finds the state no
+                // longer Recording and does nothing (brief 12).
                 if (_state.value is DictationState.Recording &&
                     recorder.elapsedMs >= recorder.maxDurationMs
                 ) {
@@ -101,9 +117,33 @@ class DictationController(
         }
     }
 
-    fun onMicUp() {
+    /**
+     * Drops the take in flight: stops the recorder, throws the samples away, cancels
+     * the level job and goes to [DictationState.Idle]. The IME calls it when the
+     * keyboard disappears, so the microphone never stays open while the owner cannot
+     * see the keyboard (brief 12).
+     *
+     * Does nothing unless the controller is Recording: a transcription or a clean-up
+     * already in flight is not a "take" any more and its result is still delivered.
+     */
+    fun cancelRecording() {
         if (_state.value !is DictationState.Recording) return
-        finishRecording(applyMinimumDuration = true)
+
+        levelJob?.cancel()
+        levelJob = null
+
+        // The recorder raises no events: stop() is the only way of closing the mic.
+        try {
+            recorder.stop()
+        } catch (e: RuntimeException) {
+            // A recorder that failed to stop is still a recorder we must not keep
+            // using; the state below is what the UI shows either way.
+        }
+
+        // Drop any pending "tap to paste" text too: it belonged to the take the
+        // owner just cancelled.
+        pendingText = null
+        _state.value = DictationState.Idle
     }
 
     /**
@@ -142,6 +182,9 @@ class DictationController(
      * [applyMinimumDuration] is false for the 120 s cap: that take is by definition
      * long, and it must still be transcribed even if the clock did not move
      * (spec 2.5 "stop and transcribe what was recorded right away").
+     *
+     * Called by `onMicTap()` (a tap while Recording) and by the cap. The state check
+     * lives in those callers, so this function may be called directly by tests.
      */
     private fun finishRecording(applyMinimumDuration: Boolean) {
         levelJob?.cancel()
