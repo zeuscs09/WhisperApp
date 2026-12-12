@@ -7,6 +7,7 @@ final class StatusView: UIView {
     private let label = UILabel()
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let elapsedLabel = UILabel()
+    private let waveform = WaveformView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -31,6 +32,8 @@ final class StatusView: UIView {
         addSubview(spinner)
         addSubview(label)
         addSubview(elapsedLabel)
+        waveform.isHidden = true
+        addSubview(waveform)
 
         NSLayoutConstraint.activate([
             heightAnchor.constraint(equalToConstant: KeyboardTheme.statusHeight),
@@ -46,6 +49,11 @@ final class StatusView: UIView {
 
             elapsedLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
             elapsedLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+
+            waveform.leadingAnchor.constraint(equalTo: leadingAnchor),
+            waveform.trailingAnchor.constraint(equalTo: elapsedLabel.leadingAnchor, constant: -10),
+            waveform.topAnchor.constraint(equalTo: topAnchor, constant: 2),
+            waveform.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
         ])
     }
 
@@ -55,7 +63,7 @@ final class StatusView: UIView {
     }
 
     /// Sets the row from the keyboard state and the strings the controller provides.
-    func render(state: KeyboardUiState, text: String?, isError: Bool) {
+    func render(state: KeyboardUiState, text: String?, isError: Bool, level: Float = 0) {
         label.text = text
         label.textColor = isError ? KeyboardTheme.errorText : KeyboardTheme.hint
         label.accessibilityLabel = text
@@ -70,8 +78,15 @@ final class StatusView: UIView {
 
         if case let .recording(seconds, _) = state {
             elapsedLabel.text = Self.format(seconds: seconds)
+            // While recording the waveform replaces the status text (as on Android).
+            waveform.isHidden = false
+            label.isHidden = true
+            waveform.push(level)
         } else {
             elapsedLabel.text = nil
+            waveform.isHidden = true
+            label.isHidden = false
+            waveform.clear()
         }
     }
 

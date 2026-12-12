@@ -404,6 +404,7 @@ class WhisperImeService : InputMethodService() {
         mic.scaleY = 1f
         mic.alpha = 1f
         tintMicBackground(mic, R.color.primary)
+        mic.setImageResource(R.drawable.ic_mic)
         mic.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary))
         ring.reset()
     }
@@ -414,7 +415,10 @@ class WhisperImeService : InputMethodService() {
         mic.alpha = 1f
         mic.scaleX = RECORDING_SCALE
         mic.scaleY = RECORDING_SCALE
-        tintMicBackground(mic, R.color.recording)
+        // Recording keeps the brand green; the glyph (stop square) and the level ring carry
+        // the state, so it never depends on a colour change alone.
+        tintMicBackground(mic, R.color.primary)
+        mic.setImageResource(R.drawable.ic_stop)
         mic.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary))
         ring.setLevel(level)
     }
@@ -426,6 +430,7 @@ class WhisperImeService : InputMethodService() {
         mic.scaleY = 1f
         mic.alpha = BUSY_ALPHA
         tintMicBackground(mic, R.color.primary)
+        mic.setImageResource(R.drawable.ic_mic)
         mic.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary))
         ring.reset()
     }

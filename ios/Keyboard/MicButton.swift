@@ -1,8 +1,8 @@
 import UIKit
 import WhisperCore
 
-/// The mic button: an 88 pt disc whose colour follows the state (`primary` idle,
-/// `recording` while a take runs) inside a ring that grows with the level
+/// The mic button: an 88 pt `primary` disc whose glyph follows the state (mic idle,
+/// stop square while a take runs) inside a ring that grows with the level
 /// (`1 + 0.15 * level`, the Android rule). Plain views only, so the keyboard stays cheap.
 final class MicButton: UIControl {
     private let ringView = UIView()
@@ -119,7 +119,9 @@ final class MicButton: UIControl {
     }
 
     private func setMode(recording: Bool, transcribing: Bool, cancelling: Bool, level: Float) {
-        discView.backgroundColor = recording ? KeyboardTheme.recording : KeyboardTheme.primary
+        // Recording keeps the brand green: the stop square and the level ring carry the state.
+        discView.backgroundColor = KeyboardTheme.primary
+        iconView.image = UIImage(systemName: recording ? "stop.fill" : "mic.fill")
         iconView.isHidden = transcribing
         if transcribing {
             spinner.startAnimating()

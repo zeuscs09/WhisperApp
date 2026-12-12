@@ -191,7 +191,11 @@ final class KeyboardViewController: UIInputViewController {
         pollTask = Task { [weak self] in
             while let self, !Task.isCancelled, self.visible {
                 await self.apply(answer: await self.client.state())
-                try? await Task.sleep(nanoseconds: UInt64(BridgeTiming.pollInterval * 1_000_000_000))
+                // Faster while recording so the waveform moves; the app only reports the
+                // level, so a poll is the only way to see it.
+                var interval = BridgeTiming.pollInterval
+                if case .recording = self.uiState { interval = 0.15 }
+                try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
             }
         }
     }
@@ -294,7 +298,7 @@ final class KeyboardViewController: UIInputViewController {
         case .message, .noAccess: isError = true
         default: isError = false
         }
-        statusView.render(state: state, text: statusText, isError: isError)
+        statusView.render(state: state, text: statusText, isError: isError, level: level)
 
         hintLabel.text = hint(for: state)
         setKeysEnabled(for: state)
