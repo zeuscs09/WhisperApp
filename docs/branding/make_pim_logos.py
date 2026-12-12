@@ -39,14 +39,54 @@ def logo_b():
     return img
 
 
+def _bubble(d):
+    # body centred on the tile; short asymmetric tail at the bottom-left
+    bx0, by0, bx1, by1 = 300, 420, 1748, 1360
+    m.rr(d, (bx0, by0, bx1, by1), 320, WHITE)
+    d.polygon([(560, 1300), (500, 1560), (860, 1330)], fill=WHITE)
+    return bx0, by0, bx1, by1
+
+
+# B2: bubble whose content is voice -> text: three sound bars, then two text lines
+def logo_b2():
+    img = Image.new("RGB", (S, S), GREEN)
+    d = ImageDraw.Draw(img)
+    _bubble(d)
+    cy = 890
+    x = 520
+    for h in (250, 470, 250):
+        m.rr(d, (x, cy - h / 2, x + 104, cy + h / 2), 52, GREEN)
+        x += 104 + 62
+    tx = 1010
+    m.rr(d, (tx, cy - 110 - 52, tx + 520, cy - 110 + 52), 52, GREEN)
+    m.rr(d, (tx, cy + 110 - 52, tx + 330, cy + 110 + 52), 52, GREEN)
+    return img
+
+
+# B3: the plain bubble, fixed as the personas asked: centred, shorter tail, thicker strokes,
+# a taller caret. No voice cue (to test whether the cue matters).
+def logo_b3():
+    img = Image.new("RGB", (S, S), GREEN)
+    d = ImageDraw.Draw(img)
+    _bubble(d)
+    cy = 890
+    m.rr(d, (560, cy - 280, 560 + 124, cy + 280), 62, GREEN)
+    tx = 820
+    m.rr(d, (tx, cy - 110 - 62, tx + 700, cy - 110 + 62), 62, GREEN)
+    m.rr(d, (tx, cy + 110 - 62, tx + 440, cy + 110 + 62), 62, GREEN)
+    return img
+
+
 if __name__ == "__main__":
-    a = m.finish(logo_a(), "pim-A.png")
-    b = m.finish(logo_b(), "pim-B.png")
-    sheet = Image.new("RGB", (2 * 1024 + 3 * 80 + 300, 1024 + 160 + 200), "#F4F2EA")
-    for i, t in enumerate((a, b)):
-        sheet.paste(t, (80 + i * (1024 + 80), 80), t)
-        for j, px in enumerate((120, 60, 29)):  # how it reads small
+    variants = [("A", logo_a), ("B", logo_b), ("B2", logo_b2), ("B3", logo_b3)]
+    tiles = [m.finish(fn(), f"pim-{k}.png") for k, fn in variants]
+    W = len(tiles) * 1024 + (len(tiles) + 1) * 80
+    sheet = Image.new("RGB", (W, 1024 + 160 + 200), "#F4F2EA")
+    for i, t in enumerate(tiles):
+        x0 = 80 + i * (1024 + 80)
+        sheet.paste(t, (x0, 80), t)
+        for j, px in enumerate((120, 60, 29)):
             small = t.resize((px, px), Image.LANCZOS)
-            sheet.paste(small, (80 + i * (1024 + 80) + j * 160, 1024 + 120), small)
+            sheet.paste(small, (x0 + j * 160, 1024 + 120), small)
     sheet.save("pim-compare.png")
     print("ok")
