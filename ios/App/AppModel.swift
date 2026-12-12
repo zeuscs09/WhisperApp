@@ -169,8 +169,14 @@ final class AppModel {
 
     /// `whisper://record` — the keyboard bounced here: open the mic so the first tap is
     /// instant, ask for the microphone if needed, and show the calm "ready" screen.
+    /// Rebinds the keyboard bridge if the system cancelled it (see `KeyboardBridge`).
+    func restartBridgeIfNeeded() {
+        bridge.restartIfNeeded()
+    }
+
     func handleKeyboardURL(_ url: URL) {
         guard url.scheme == KeyboardURL.scheme else { return }
+        bridge.restartIfNeeded()
         switch KeyboardURL.action(of: url) {
         case .record:
             requestMicPermissionIfNeeded { [weak self] granted in

@@ -117,3 +117,9 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 - Fix that worked: restarting the iPad. Hardening shipped: a failed engine start now stops and resets the engine (a half-open engine kept the mic), the main-screen recorder uses `.playAndRecord` + `.mixWithOthers` like the keyboard's, the warm mic reopens itself after an audio interruption / configuration change, and the calm screen shows the failure reason.
 - Not proven: that the hardening prevents a repeat (could not reproduce on demand). If it recurs: read the reason line on the calm screen, check Control Center for which app holds the mic, restart the iPad.
 - How to get a device log: `xcrun devicectl device process launch --device <udid> --terminate-existing --console com.game.whisper` (device must be unlocked; add `print` and `setvbuf(stdout, nil, _IOLBF, 0)` temporarily, stdout to a pipe is block-buffered).
+
+## iOS: keyboard bounced to the app every tap until the app was relaunched (2026-12-12)
+- Symptom: tap the keyboard mic -> app "Whisper keyboard is ready" page; go back with the status-bar link, tap again -> bounced again, until Whisper was force-quit and reopened.
+- Cause (from code, not reproduced): `KeyboardBridge` bound its loopback `NWListener` once at launch and only logged a failure/cancel, so a listener iOS cancelled while the app was suspended stayed dead and the keyboard got no answer.
+- Fix: rebind on `.failed`/`.cancelled`, when the scene becomes active, and on every `whisper://record`. Owner: "น่าจะได้แล้ว" (probably fixed) after a day of use on the iPad.
+- Check if it recurs: bounce loop again -> run the app with `devicectl ... --console` and look for `bridge listener failed` / `bridge listening` lines (os_log category `bridge`).

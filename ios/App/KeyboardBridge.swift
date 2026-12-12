@@ -78,9 +78,17 @@ final class KeyboardBridge {
                 }
                 self.serve(connection)
             }
-            listener.stateUpdateHandler = { [weak self] state in
-                if case let .failed(error) = state {
+            listener.stateUpdateHandler = { [weak self, weak listener] state in
+                switch state {
+                case let .failed(error):
                     self?.log.error("bridge listener failed: \(error.localizedDescription, privacy: .public)")
+                    Task { @MainActor in self?.listenerDied(listener) }
+                case .cancelled:
+                    // iOS cancels the listener when it suspends the app; without a
+                    // rebind the keyboard never gets an answer again until a relaunch.
+                    Task { @MainActor in self?.listenerDied(listener) }
+                default:
+                    break
                 }
             }
             listener.start(queue: queue)
@@ -89,6 +97,24 @@ final class KeyboardBridge {
         } catch {
             log.error("bridge listener could not start: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    /// The listener failed or was cancelled by the system: forget it and rebind shortly
+    /// (the port can take a moment to be released). Ignores an old listener that was
+    /// already replaced.
+    private func listenerDied(_ dead: NWListener?) {
+        guard let dead, listener === dead else { return }
+        listener = nil
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            self?.start()
+        }
+    }
+
+    /// Rebind if the listener is gone. Called when the app becomes active and on every
+    /// keyboard bounce, so a listener that died in the background never stays dead.
+    func restartIfNeeded() {
+        start()
     }
 
     /// Unbind (app termination).
