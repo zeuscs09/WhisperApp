@@ -110,3 +110,10 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 ## Brief 12 — Android tap to talk (2026-12-11)
 - whisper-pi, 2 rounds: round 1 left 5/121 tests failing (not run before reporting) and cancelled the take on field switch (onFinishInput, lead removed). Round 2 fixed the tests (test file only).
 - Lead verified: 121/121 pass, assembleDebug OK. Installed on a Galaxy S25 Ultra (wireless adb) on 2026-12-12; owner confirmed tap start/stop works ("ใช้ได้แล้ว").
+
+## iPad: mic stuck after long uptime (2026-12-12)
+- Symptom: keyboard bounce screen "Whisper could not open the microphone", main screen "Microphone is busy", keyboard recording with no waveform; orange mic dot stayed on and Control Center named Whisper itself.
+- Device log (devicectl launch --console): `engine.start failed ... kAUStartIO` (1852797029 'nope'), then `Session activation failed` (560557684 '!int') on every tap. Audio code had not changed since 5e73bee (9 Dec), and it worked the day before.
+- Fix that worked: restarting the iPad. Hardening shipped: a failed engine start now stops and resets the engine (a half-open engine kept the mic), the main-screen recorder uses `.playAndRecord` + `.mixWithOthers` like the keyboard's, the warm mic reopens itself after an audio interruption / configuration change, and the calm screen shows the failure reason.
+- Not proven: that the hardening prevents a repeat (could not reproduce on demand). If it recurs: read the reason line on the calm screen, check Control Center for which app holds the mic, restart the iPad.
+- How to get a device log: `xcrun devicectl device process launch --device <udid> --terminate-existing --console com.game.whisper` (device must be unlocked; add `print` and `setvbuf(stdout, nil, _IOLBF, 0)` temporarily, stdout to a pipe is block-buffered).

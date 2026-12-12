@@ -34,6 +34,13 @@ struct KeyboardHostView: View {
                     .foregroundStyle(Theme.hint)
                     .multilineTextAlignment(.center)
 
+                if !model.keyboard.isMicOpen, let reason = model.keyboard.micOpenError {
+                    Text(reason)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(Theme.hint)
+                        .multilineTextAlignment(.center)
+                }
+
                 Button {
                     model.dismissKeyboardReadyScreen()
                 } label: {

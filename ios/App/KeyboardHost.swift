@@ -131,6 +131,9 @@ final class KeyboardHost {
     /// The microphone is open (the keyboard's "ready" indicator).
     var isMicOpen: Bool { recorder.isMicOpen }
 
+    /// Why the mic could not be opened (for the calm screen); `nil` when it is open.
+    var micOpenError: String? { recorder.lastOpenError }
+
     /// Opens the mic without starting a take: what `whisper://record` does, so the
     /// first keyboard tap is instant. Permission is assumed granted by the caller (the
     /// calm screen in `KeyboardHostView` owns the request).

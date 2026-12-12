@@ -43,14 +43,54 @@ final class WarmRecorder: AudioRecording {
     private var isTapInstalled = false
     private var converter: AVAudioConverter?
 
+    /// Why the last `openMic()` failed (shown on the calm screen so a failure is
+    /// diagnosable on the device without a debugger). `nil` after a success.
+    private(set) var lastOpenError: String?
+    /// The owner wants the mic warm: set by `openMic()`, cleared by `closeMic()`. The
+    /// interruption/config observers reopen the engine only while this is true.
+    private var wantsOpen = false
+    private var observers: [NSObjectProtocol] = []
+
     // MARK: Mic lifetime
+
+    private func installObserversIfNeeded() {
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+        // A call, Siri or another app took the session: iOS stops the engine and never
+        // restarts it. Reopen when the interruption ends, or when the route changes.
+        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            let type = raw.flatMap(AVAudioSession.InterruptionType.init(rawValue:))
+            Task { @MainActor in
+                guard let self, self.wantsOpen, type == .ended else { return }
+                self.reopenAfterSystemStop()
+            }
+        })
+        observers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.wantsOpen else { return }
+                self.reopenAfterSystemStop()
+            }
+        })
+    }
+
+    private func reopenAfterSystemStop() {
+        guard !engine.isRunning else { return }
+        removeTapIfNeeded()
+        converter = nil
+        _ = openMic()
+    }
 
     /// Opens the engine. Safe to call when already open (it then just reports success).
     /// Returns `false` when the session or the engine refuses to start — the caller
     /// then shows a message instead of pretending the mic is warm.
     @discardableResult
     func openMic() -> Bool {
-        if isTapInstalled, engine.isRunning { return true }
+        wantsOpen = true
+        installObserversIfNeeded()
+        if isTapInstalled, engine.isRunning { lastOpenError = nil; return true }
+        // Never start on top of a half-open engine left by an earlier failure.
+        if !engine.isRunning { removeTapIfNeeded(); engine.reset() }
 
         let session = AVAudioSession.sharedInstance()
         do {
@@ -59,6 +99,7 @@ final class WarmRecorder: AudioRecording {
             try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker])
             try session.setActive(true, options: [])
         } catch {
+            lastOpenError = "session: \(error.localizedDescription)"
             return false
         }
 
@@ -70,6 +111,7 @@ final class WarmRecorder: AudioRecording {
         let input = engine.inputNode
         let tapFormat = input.outputFormat(forBus: 0)
         guard tapFormat.sampleRate > 0 else {
+            lastOpenError = "input format: sample rate 0"
             deactivateSession()
             return false
         }
@@ -90,8 +132,12 @@ final class WarmRecorder: AudioRecording {
         do {
             engine.prepare()
             try engine.start()
+            lastOpenError = nil
             return true
         } catch {
+            lastOpenError = "engine: \(error.localizedDescription)"
+            engine.stop()
+            engine.reset()
             removeTapIfNeeded()
             converter = nil
             deactivateSession()
@@ -102,6 +148,7 @@ final class WarmRecorder: AudioRecording {
     /// Closes the engine and releases the session. Any take in progress is discarded
     /// (`stop()` after this returns an empty array, which the controller drops).
     func closeMic() {
+        wantsOpen = false
         removeTapIfNeeded()
         if engine.isRunning {
             engine.stop()

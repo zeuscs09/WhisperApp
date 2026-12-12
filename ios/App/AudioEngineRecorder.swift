@@ -40,9 +40,17 @@ final class AudioEngineRecorder: AudioRecording {
     func start() -> Bool {
         guard !state.withLock({ $0.isRecording }) else { return false }
 
+        // A failed earlier start can leave the engine half open and holding the mic
+        // (the orange dot stays on): always begin from a clean, stopped engine.
+        removeTapIfNeeded()
+        engine.stop()
+        engine.reset()
+
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.record, mode: .default, options: [])
+            // `.playAndRecord` + `.mixWithOthers` (as `WarmRecorder`): plain `.record` is
+            // refused ('!int') while another app holds audio on the iPad.
+            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker])
             try session.setActive(true, options: [])
         } catch {
             return false
@@ -79,6 +87,8 @@ final class AudioEngineRecorder: AudioRecording {
             return true
         } catch {
             removeTapIfNeeded()
+            engine.stop()
+            engine.reset()
             resetBuffers()
             deactivateSession()
             return false
