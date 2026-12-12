@@ -395,6 +395,9 @@ class WhisperImeService : InputMethodService() {
         gear.isEnabled = enabled
         gear.isClickable = enabled
         gear.alpha = if (enabled) GEAR_ALPHA else GEAR_ALPHA_DISABLED
+        // Hidden (not just dimmed) while busy: the waveform runs the full row width and
+        // the dimmed gear sat on top of its right end.
+        gear.visibility = if (enabled) View.VISIBLE else View.INVISIBLE
     }
 
     private fun setMicIdle(mic: ImageButton, ring: LevelRingView) {
