@@ -109,4 +109,4 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 
 ## Brief 12 — Android tap to talk (2026-12-11)
 - whisper-pi, 2 rounds: round 1 left 5/121 tests failing (not run before reporting) and cancelled the take on field switch (onFinishInput, lead removed). Round 2 fixed the tests (test file only).
-- Lead verified: 121/121 pass, assembleDebug OK. NOT yet installed or tried on a phone.
+- Lead verified: 121/121 pass, assembleDebug OK. Installed on a Galaxy S25 Ultra (wireless adb) on 2026-12-12; owner confirmed tap start/stop works ("ใช้ได้แล้ว").
