@@ -99,7 +99,7 @@ final class MicButton: UIControl {
             accessibilityLabel = String(localized: "Start dictation", comment: "Keyboard: the mic button when idle")
         case .opening:
             setMode(recording: false, transcribing: true, cancelling: false, level: 0)
-            accessibilityLabel = String(localized: "Opening Whisper…", comment: "Keyboard: the mic button while the app opens")
+            accessibilityLabel = String(localized: "Opening Pim…", comment: "Keyboard: the mic button while the app opens")
         case .recording:
             setMode(recording: true, transcribing: false, cancelling: true, level: level)
             accessibilityLabel = String(localized: "Stop dictation", comment: "Keyboard: the mic button while recording")

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Whisper</string>
-    <string name="subtype_label">Whisper dictation</string>
+    <string name="app_name">Pim</string>
+    <string name="subtype_label">Pim dictation</string>
 
     <!-- Keyboard keys: icon content descriptions (no text labels on keys) -->
     <string name="cd_switch_keyboard">Switch keyboard</string>
@@ -29,7 +29,7 @@
     <string name="status_bad_response">%1$s: unexpected response</string>
 
     <!-- Status line: other states (spec 2.5) -->
-    <string name="status_no_mic_permission">Allow microphone in Whisper settings</string>
+    <string name="status_no_mic_permission">Allow microphone in Pim settings</string>
     <string name="status_mic_busy">Microphone is busy</string>
     <string name="status_no_speech">No speech heard</string>
     <string name="status_tap_to_paste">Tap to paste</string>
@@ -44,11 +44,11 @@
     <string name="settings_provider_label">Speech-to-text provider</string>
 
     <!-- Settings screen -->
-    <string name="settings_title">Whisper</string>
-    <string name="settings_subtitle">Tap the MIC key on the Whisper keyboard, speak, tap again. The text lands in the field you are typing in.</string>
+    <string name="settings_title">Pim</string>
+    <string name="settings_subtitle">Tap the MIC key on the Pim keyboard, speak, tap again. The text lands in the field you are typing in.</string>
     <string name="settings_allow_mic">Allow microphone</string>
     <string name="settings_mic_granted">Microphone allowed</string>
-    <string name="settings_enable_keyboard">Enable Whisper keyboard</string>
+    <string name="settings_enable_keyboard">Enable Pim keyboard</string>
     <string name="settings_choose_keyboard">Choose keyboard</string>
     <string name="settings_api_key_hint">API key</string>
     <string name="settings_api_key_saved">Saved ✓</string>

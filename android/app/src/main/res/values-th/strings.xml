@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Whisper</string>
-    <string name="subtype_label">Whisper พิมพ์ด้วยเสียง</string>
+    <string name="app_name">Pim</string>
+    <string name="subtype_label">Pim พิมพ์ด้วยเสียง</string>
 
     <!-- Keyboard keys: icon content descriptions (no text labels on keys) -->
     <string name="cd_switch_keyboard">เปลี่ยนคีย์บอร์ด</string>
@@ -29,7 +29,7 @@
     <string name="status_bad_response">%1$s: คำตอบผิดรูปแบบ</string>
 
     <!-- Status line: other states (spec 2.5) -->
-    <string name="status_no_mic_permission">อนุญาตไมค์ในหน้าตั้งค่า Whisper</string>
+    <string name="status_no_mic_permission">อนุญาตไมค์ในหน้าตั้งค่า Pim</string>
     <string name="status_mic_busy">ไมค์ถูกใช้งานอยู่</string>
     <string name="status_no_speech">ไม่ได้ยินเสียงพูด</string>
     <string name="status_tap_to_paste">แตะเพื่อวาง</string>
@@ -44,11 +44,11 @@
     <string name="settings_provider_label">ผู้ให้บริการถอดเสียง</string>
 
     <!-- Settings screen -->
-    <string name="settings_title">Whisper</string>
-    <string name="settings_subtitle">แตะ MIC บนคีย์บอร์ด Whisper พูด แล้วแตะอีกครั้ง ข้อความจะไปอยู่ในช่องที่กำลังพิมพ์</string>
+    <string name="settings_title">Pim</string>
+    <string name="settings_subtitle">แตะ MIC บนคีย์บอร์ด Pim พูด แล้วแตะอีกครั้ง ข้อความจะไปอยู่ในช่องที่กำลังพิมพ์</string>
     <string name="settings_allow_mic">อนุญาตไมโครโฟน</string>
     <string name="settings_mic_granted">อนุญาตไมโครโฟนแล้ว</string>
-    <string name="settings_enable_keyboard">เปิดใช้คีย์บอร์ด Whisper</string>
+    <string name="settings_enable_keyboard">เปิดใช้คีย์บอร์ด Pim</string>
     <string name="settings_choose_keyboard">เลือกคีย์บอร์ด</string>
     <string name="settings_api_key_hint">API key</string>
     <string name="settings_api_key_saved">บันทึกแล้ว ✓</string>

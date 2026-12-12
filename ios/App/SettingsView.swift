@@ -170,9 +170,9 @@ struct SettingsView: View {
     private var keyboardSection: some View {
         let minutes = Int(BridgeTiming.micIdleTimeout / 60)
         return Section {
-            setupStep(1, String(localized: "Settings → General → Keyboard → Keyboards → Add New Keyboard → Whisper", comment: "Keyboard setup step 1"))
-            setupStep(2, String(localized: "Tap Whisper, then turn on Allow Full Access", comment: "Keyboard setup step 2"))
-            setupStep(3, String(localized: "Open Whisper once from the keyboard (it opens this app for you)", comment: "Keyboard setup step 3"))
+            setupStep(1, String(localized: "Settings → General → Keyboard → Keyboards → Add New Keyboard → Pim", comment: "Keyboard setup step 1"))
+            setupStep(2, String(localized: "Tap Pim, then turn on Allow Full Access", comment: "Keyboard setup step 2"))
+            setupStep(3, String(localized: "Open Pim once from the keyboard (it opens this app for you)", comment: "Keyboard setup step 3"))
         } header: {
             Text("Keyboard", comment: "Settings: keyboard section header")
         } footer: {

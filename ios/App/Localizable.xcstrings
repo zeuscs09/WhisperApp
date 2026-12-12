@@ -188,19 +188,19 @@
         }
       }
     },
-    "Allow Full Access for Whisper in Settings → General → Keyboard → Keyboards → Whisper.": {
+    "Allow Full Access for Pim in Settings → General → Keyboard → Keyboards → Pim.": {
       "comment": "Keyboard status: Full Access is off",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow Full Access for Whisper in Settings → General → Keyboard → Keyboards → Whisper."
+            "value": "Allow Full Access for Pim in Settings → General → Keyboard → Keyboards → Pim."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิด Allow Full Access ให้ Whisper ที่ ตั้งค่า → ทั่วไป → คีย์บอร์ด → คีย์บอร์ด → Whisper"
+            "value": "เปิด Allow Full Access ให้ Pim ที่ ตั้งค่า → ทั่วไป → คีย์บอร์ด → คีย์บอร์ด → Pim"
           }
         }
       }
@@ -290,19 +290,19 @@
         }
       }
     },
-    "Check the microphone permission in Settings, then open Whisper from the keyboard again.": {
+    "Check the microphone permission in Settings, then open Pim from the keyboard again.": {
       "comment": "Calm screen when the mic is unavailable",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check the microphone permission in Settings, then open Whisper from the keyboard again."
+            "value": "Check the microphone permission in Settings, then open Pim from the keyboard again."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตรวจสอบสิทธิ์ไมโครโฟนในตั้งค่า แล้วเปิด Whisper จากคีย์บอร์ดอีกครั้ง"
+            "value": "ตรวจสอบสิทธิ์ไมโครโฟนในตั้งค่า แล้วเปิด Pim จากคีย์บอร์ดอีกครั้ง"
           }
         }
       }
@@ -664,36 +664,36 @@
         }
       }
     },
-    "Open Whisper once from the keyboard (it opens this app for you)": {
+    "Open Pim once from the keyboard (it opens this app for you)": {
       "comment": "Keyboard setup step 3",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Whisper once from the keyboard (it opens this app for you)"
+            "value": "Open Pim once from the keyboard (it opens this app for you)"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิด Whisper จากคีย์บอร์ดหนึ่งครั้ง (แอปจะเปิดเองให้)"
+            "value": "เปิด Pim จากคีย์บอร์ดหนึ่งครั้ง (แอปจะเปิดเองให้)"
           }
         }
       }
     },
-    "Opening Whisper…": {
+    "Opening Pim…": {
       "comment": "Keyboard status: bouncing to the app",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening Whisper…"
+            "value": "Opening Pim…"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กำลังเปิด Whisper…"
+            "value": "กำลังเปิด Pim…"
           }
         }
       }
@@ -834,19 +834,19 @@
         }
       }
     },
-    "Settings → General → Keyboard → Keyboards → Add New Keyboard → Whisper": {
+    "Settings → General → Keyboard → Keyboards → Add New Keyboard → Pim": {
       "comment": "Keyboard setup step 1",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settings → General → Keyboard → Keyboards → Add New Keyboard → Whisper"
+            "value": "Settings → General → Keyboard → Keyboards → Add New Keyboard → Pim"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตั้งค่า → ทั่วไป → คีย์บอร์ด → คีย์บอร์ด → เพิ่มคีย์บอร์ดใหม่ → Whisper"
+            "value": "ตั้งค่า → ทั่วไป → คีย์บอร์ด → คีย์บอร์ด → เพิ่มคีย์บอร์ดใหม่ → Pim"
           }
         }
       }
@@ -970,19 +970,19 @@
         }
       }
     },
-    "Tap Whisper, then turn on Allow Full Access": {
+    "Tap Pim, then turn on Allow Full Access": {
       "comment": "Keyboard setup step 2",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap Whisper, then turn on Allow Full Access"
+            "value": "Tap Pim, then turn on Allow Full Access"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แตะ Whisper แล้วเปิด Allow Full Access"
+            "value": "แตะ Pim แล้วเปิด Allow Full Access"
           }
         }
       }
@@ -1106,70 +1106,70 @@
         }
       }
     },
-    "Whisper could not open the microphone.": {
+    "Pim could not open the microphone.": {
       "comment": "Calm screen after the keyboard opened the app: the mic refused",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whisper could not open the microphone."
+            "value": "Pim could not open the microphone."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whisper เปิดไมโครโฟนไม่ได้"
+            "value": "Pim เปิดไมโครโฟนไม่ได้"
           }
         }
       }
     },
-    "Whisper keyboard is ready.": {
+    "Pim keyboard is ready.": {
       "comment": "Calm screen after the keyboard opened the app: the mic is warm",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whisper keyboard is ready."
+            "value": "Pim keyboard is ready."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คีย์บอร์ด Whisper พร้อมแล้ว"
+            "value": "คีย์บอร์ด Pim พร้อมแล้ว"
           }
         }
       }
     },
-    "Whisper needs the microphone to hear you.": {
+    "Pim needs the microphone to hear you.": {
       "comment": "Banner: microphone permission was refused",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whisper needs the microphone to hear you."
+            "value": "Pim needs the microphone to hear you."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whisper ต้องใช้ไมโครโฟนเพื่อฟังคุณ"
+            "value": "Pim ต้องใช้ไมโครโฟนเพื่อฟังคุณ"
           }
         }
       }
     },
-    "Without Full Access Whisper cannot reach the app.": {
+    "Without Full Access Pim cannot reach the app.": {
       "comment": "Keyboard hint without Full Access",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Without Full Access Whisper cannot reach the app."
+            "value": "Without Full Access Pim cannot reach the app."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ถ้าไม่เปิด Full Access Whisper จะเชื่อมต่อกับแอปไม่ได้"
+            "value": "ถ้าไม่เปิด Full Access Pim จะเชื่อมต่อกับแอปไม่ได้"
           }
         }
       }

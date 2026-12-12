@@ -1,7 +1,7 @@
 import UIKit
 import WhisperCore
 
-/// The Whisper keyboard (brief 11): status row, big mic button, bottom key row.
+/// The Pim keyboard (brief 11): status row, big mic button, bottom key row.
 ///
 /// The keyboard **cannot record** (proven on the iPad: `AVAudioRecorder.record()` fails,
 /// `AVAudioEngine` fails with 2003329396), so it reads the app's warm mic over loopback
@@ -12,7 +12,7 @@ import WhisperCore
 /// Flow:
 /// - tap the mic; if the app answers within `BridgeTiming.startAnswerTimeout`, `/start`
 ///   is sent and recording begins on the next poll — no bounce;
-/// - otherwise "Opening Whisper…", the app is opened with `whisper://record` (through the
+/// - otherwise "Opening Pim…", the app is opened with `whisper://record` (through the
 ///   responder-chain trick, the only one a keyboard has), and when the keyboard is
 ///   visible again the owner taps once more. **The keyboard never starts recording by
 ///   itself**: the owner is mid-switch and a take that begins by itself would be lost;
@@ -48,7 +48,7 @@ final class KeyboardViewController: UIInputViewController {
     /// never typed into whatever field happens to be focused now.
     private var takeInFlight = false
     /// True between a tap that found the app cold and the first `/state` that answers:
-    /// while it holds, "Opening Whisper…" is shown even though no poll can succeed yet.
+    /// while it holds, "Opening Pim…" is shown even though no poll can succeed yet.
     private var bouncePending = false
 
     private var backspaceRepeatTimer: Timer?
@@ -312,7 +312,7 @@ final class KeyboardViewController: UIInputViewController {
             }
             return String(localized: "Tap the mic to dictate", comment: "Keyboard status: idle, app warm or unknown")
         case .opening:
-            return String(localized: "Opening Whisper…", comment: "Keyboard status: bouncing to the app")
+            return String(localized: "Opening Pim…", comment: "Keyboard status: bouncing to the app")
         case .recording:
             return nil // the elapsed time label carries the whole row
         case .transcribing:
@@ -327,7 +327,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private var fullAccessHint: String {
-        String(localized: "Allow Full Access for Whisper in Settings → General → Keyboard → Keyboards → Whisper.", comment: "Keyboard status: Full Access is off")
+        String(localized: "Allow Full Access for Pim in Settings → General → Keyboard → Keyboards → Pim.", comment: "Keyboard status: Full Access is off")
     }
 
     private func hint(for state: KeyboardUiState) -> String {
@@ -337,7 +337,7 @@ final class KeyboardViewController: UIInputViewController {
         case .transcribing:
             return String(localized: "One moment…", comment: "Keyboard hint while transcribing")
         case .noAccess:
-            return String(localized: "Without Full Access Whisper cannot reach the app.", comment: "Keyboard hint without Full Access")
+            return String(localized: "Without Full Access Pim cannot reach the app.", comment: "Keyboard hint without Full Access")
         default:
             return String(localized: "Hold nothing: tap, speak, tap.", comment: "Keyboard hint when idle")
         }

@@ -65,7 +65,7 @@ struct MainView: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            Text(verbatim: "Whisper")
+            Text(verbatim: "Pim")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Theme.onKey)
             Spacer(minLength: 8)
@@ -188,7 +188,7 @@ struct MainView: View {
             Image(systemName: "mic.slash")
                 .foregroundStyle(Theme.errorText)
             VStack(alignment: .leading, spacing: 8) {
-                Text("Whisper needs the microphone to hear you.", comment: "Banner: microphone permission was refused")
+                Text("Pim needs the microphone to hear you.", comment: "Banner: microphone permission was refused")
                     .font(.footnote)
                     .foregroundStyle(Theme.onKey)
                     .fixedSize(horizontal: false, vertical: true)
