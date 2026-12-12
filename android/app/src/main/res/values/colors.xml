@@ -13,4 +13,5 @@
 
     <!-- Ripple colour on key press (25% of on_key). -->
     <color name="key_ripple">#401F2B27</color>
+    <color name="ic_launcher_background">#FF0E7C6B</color>
 </resources>
