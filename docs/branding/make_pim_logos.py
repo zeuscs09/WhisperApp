@@ -77,8 +77,25 @@ def logo_b3():
     return img
 
 
+# B4: B2 simplified for 29 px as the round-2 reviews asked: bolder, fewer shapes
+# (thicker/taller bars, one text line), bubble ~6% smaller and a touch lower.
+def logo_b4():
+    img = Image.new("RGB", (S, S), GREEN)
+    d = ImageDraw.Draw(img)
+    bx0, by0, bx1, by1 = 330, 470, 1718, 1370
+    m.rr(d, (bx0, by0, bx1, by1), 310, WHITE)
+    d.polygon([(560, 1310), (505, 1550), (860, 1340)], fill=WHITE)
+    cy = 920
+    x = 520
+    for h in (300, 560, 300):
+        m.rr(d, (x, cy - h / 2, x + 132, cy + h / 2), 66, GREEN)
+        x += 132 + 66
+    m.rr(d, (1090, cy - 66, 1090 + 470, cy + 66), 66, GREEN)
+    return img
+
+
 if __name__ == "__main__":
-    variants = [("A", logo_a), ("B", logo_b), ("B2", logo_b2), ("B3", logo_b3)]
+    variants = [("A", logo_a), ("B", logo_b), ("B2", logo_b2), ("B3", logo_b3), ("B4", logo_b4)]
     tiles = [m.finish(fn(), f"pim-{k}.png") for k, fn in variants]
     W = len(tiles) * 1024 + (len(tiles) + 1) * 80
     sheet = Image.new("RGB", (W, 1024 + 160 + 200), "#F4F2EA")
