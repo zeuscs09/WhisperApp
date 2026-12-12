@@ -123,3 +123,9 @@ Toolchain pinned to `~/.gradle` cache: Gradle 8.12, AGP 8.7.3, Kotlin 2.0.21, JD
 - Cause (from code, not reproduced): `KeyboardBridge` bound its loopback `NWListener` once at launch and only logged a failure/cancel, so a listener iOS cancelled while the app was suspended stayed dead and the keyboard got no answer.
 - Fix: rebind on `.failed`/`.cancelled`, when the scene becomes active, and on every `whisper://record`. Owner: "น่าจะได้แล้ว" (probably fixed) after a day of use on the iPad.
 - Check if it recurs: bounce loop again -> run the app with `devicectl ... --console` and look for `bridge listener failed` / `bridge listening` lines (os_log category `bridge`).
+
+## iOS: video/music went silent in headphones while the mic was warm (2026-12-12)
+- Symptom: with (Bluetooth) headphones connected, YouTube/Netflix had no sound until the keyboard app was closed.
+- Cause: audio session was `.playAndRecord` + `.mixWithOthers` + `.defaultToSpeaker` with no Bluetooth option; `.playAndRecord` does not route output to A2DP headphones unless `.allowBluetoothA2DP` is set, so output fell back to the built-in speaker while the mic was open (up to 5 min after a take).
+- Fix: add `.allowBluetoothA2DP` in `WarmRecorder` and `AudioEngineRecorder`. Input stays the device's built-in mic (no HFP, so headphone audio quality is not degraded).
+- Verified by the owner: watching football on a streaming app while dictating, sound stayed on. Not tested: other headphone types (wired, AirPods).

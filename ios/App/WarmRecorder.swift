@@ -96,7 +96,7 @@ final class WarmRecorder: AudioRecording {
         do {
             // `.playAndRecord` + `.mixWithOthers`: keeps other audio playing and is the
             // combination that survived the app going to the background (lead, 9 Dec).
-            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker])
+            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
             try session.setActive(true, options: [])
         } catch {
             lastOpenError = "session: \(error.localizedDescription)"

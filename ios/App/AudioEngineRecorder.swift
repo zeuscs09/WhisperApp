@@ -50,7 +50,7 @@ final class AudioEngineRecorder: AudioRecording {
         do {
             // `.playAndRecord` + `.mixWithOthers` (as `WarmRecorder`): plain `.record` is
             // refused ('!int') while another app holds audio on the iPad.
-            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker])
+            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
             try session.setActive(true, options: [])
         } catch {
             return false
